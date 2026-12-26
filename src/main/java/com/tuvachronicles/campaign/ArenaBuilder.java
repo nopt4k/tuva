@@ -2,6 +2,7 @@ package com.tuvachronicles.campaign;
 
 import com.tuvachronicles.entity.BipedalDogEntity;
 import com.tuvachronicles.entity.ModEntities;
+import com.tuvachronicles.entity.StoryNpcEntity;
 import com.tuvachronicles.item.ModItems;
 import com.tuvachronicles.world.TuvaEra;
 import net.minecraft.block.Block;
@@ -84,9 +85,14 @@ public class ArenaBuilder {
             chest.setStack(6, new ItemStack(Items.COOKED_BEEF, 24));
             chest.setStack(7, new ItemStack(Items.IRON_CHESTPLATE, 3));
             chest.setStack(8, new ItemStack(Items.IRON_LEGGINGS, 3));
+            chest.setStack(9, new ItemStack(ModItems.TUVA_MUSIC_PLAYER, 1));
+            chest.setStack(10, new ItemStack(ModItems.BEAR_PAW, 3));
+            chest.setStack(11, new ItemStack(ModItems.SHAMAN_DRUM, 1));
+            chest.setStack(12, new ItemStack(ModItems.KHOOMEI_TALISMAN, 1));
         }
 
-        spawnLabel(world, ox + 0.5, oy + 1.3, oz - 2.5, "§6§l✦ СТРАННЫЙ СУНДУК: ОТКРОЙТЕ И НАЖМИТЕ НА ЧАСЫ! ✦");
+        spawnLabel(world, ox + 0.5, oy + 1.3, oz - 2.5, "§6§l✦ СУНДУК ДОМА: ЧАСЫ ВРЕМЕНИ И ТУВИНСКИЙ ПЛЕЕР! ✦");
+        spawnStoryNpc(world, ox + 2.5, oy, oz - 2.0, 1, "home_keeper", "§6§lДедушка-Хранитель §7[ПКМ: Диалог]");
         return new BlockPos(ox, oy, oz);
     }
 
@@ -124,6 +130,8 @@ public class ArenaBuilder {
             set(world, i, y + 3, -10, Blocks.CAMPFIRE);
         }
         spawnLabel(world, 0.5, y + 6.5, 24.5, "§6§lКУРГАН АРЖААН — СКИФСКАЯ ЭПОХА");
+        spawnStoryNpc(world, -4.5, y, 2.5, 1, "scythian_elder", "§6§lСкифский Старейшина §7[ПКМ]");
+        buildOvaaAltar(world, 6, y, 4);
         placeRelicChests(world, y, ModItems.SCYTHIAN_GOLD, ModItems.MINUSINSK_LEMONADE,
                 new BlockPos(-16, y, 16), new BlockPos(16, y, 18), new BlockPos(0, y + 5, 24));
     }
@@ -134,6 +142,8 @@ public class ArenaBuilder {
         buildYurt(world, 16, y, 18);
         buildYurt(world, 0, y, 30);
         spawnLabel(world, 0.5, y + 6.5, 30.5, "§b§lХАНСКАЯ СТАВКА — КАГАНАТЫ И ОРДА");
+        spawnStoryNpc(world, -4.5, y, 2.5, 0, "tuva_shaman", "§d§lВеликий Шаман Тывы §7[ПКМ: Шаманизм]");
+        buildOvaaAltar(world, 5, y, 4);
         placeRelicChests(world, y, ModItems.HORDE_SCROLL, ModItems.MINUSINSK_KVASS,
                 new BlockPos(-16, y, 18), new BlockPos(16, y, 18), new BlockPos(0, y, 30));
     }
@@ -172,6 +182,7 @@ public class ArenaBuilder {
             set(world, t[0], y + 6, t[1], Blocks.SPRUCE_LEAVES);
         }
         spawnLabel(world, 0.5, y + 4.2, 15.5, "§e§lОБОЗ НА БЕЛОЦАРСК — 1914 ГОД");
+        spawnStoryNpc(world, -4.5, y, 2.5, 2, "guide_1914", "§e§lПроводник Обоза 1914 §7[ПКМ]");
         placeRelicChests(world, y, ModItems.BELOTSARSK_DISPATCH, ModItems.REVOLVER_1914,
                 new BlockPos(0, y + 1, 15), new BlockPos(-14, y, 22), new BlockPos(14, y, 24));
     }
@@ -189,6 +200,7 @@ public class ArenaBuilder {
         set(world, 0, y + 2, 29, Blocks.LANTERN);
 
         spawnLabel(world, 0.5, y + 5.0, 28.5, "§c§lФРОНТ ТНР 1941–1944 • ДЕРЖИТЕ ОБОРОНУ!");
+        spawnStoryNpc(world, -4.5, y, 2.5, 2, "commissar_1941", "§a§lКомиссар ТНР 1941 §7[ПКМ]");
         placeRelicChests(world, y, ModItems.FRONTLINE_AMMO, ModItems.MOSIN_RIFLE,
                 new BlockPos(-12, y, 9), new BlockPos(12, y, 9), new BlockPos(0, y, 29));
     }
@@ -218,6 +230,8 @@ public class ArenaBuilder {
         fill(world, -17, y + 4, 7, -11, y + 4, 13, Blocks.YELLOW_CONCRETE);
         set(world, -14, y + 2, 10, Blocks.SEA_LANTERN);
         spawnLabel(world, -14.0, y + 5.2, 10.0, "§e§l🥤 ЛАРЁК: НАПИТКИ ИЗ МИНУСИНСКА 🥤");
+        spawnStoryNpc(world, -10.0, y, 8.5, 3, "minusinsk_vendor", "§b§lПродавец «Минусинск» §7[ПКМ]");
+        buildOvaaAltar(world, 10, y, 4);
 
         BlockPos kioskChest = new BlockPos(-14, y, 8);
         set(world, kioskChest.getX(), kioskChest.getY(), kioskChest.getZ(), Blocks.CHEST);
@@ -269,6 +283,8 @@ public class ArenaBuilder {
         fill(world, -6, y + 2, 34, 6, y + 10, 36, Blocks.RED_CONCRETE);
         fill(world, -2, y + 2, 33, 2, y + 5, 34, Blocks.GOLD_BLOCK);
         spawnLabel(world, 0.5, y + 12.0, 33.5, "§6§l👑 ВЕЛИКАЯ ИМПЕРИЯ ТЫВЫ — ПЛАНЕТА ПОД ВЛАСТЬЮ ПСОВ! 👑");
+        spawnStoryNpc(world, -5.0, y, 2.5, 1, "dog_empire_envoy", "§6§lПосол Империи Тывы §7[ПКМ]");
+        buildOvaaAltar(world, 6, y, 3);
 
         placeRelicChests(world, y, ModItems.IMPERIAL_DECREE, ModItems.MINUSINSK_BAIKAL,
                 new BlockPos(-14, y, 12), new BlockPos(14, y, 12), new BlockPos(0, y + 2, 32));
@@ -320,6 +336,7 @@ public class ArenaBuilder {
         // Giant floating hologram signs above the Mega-Building entrance!
         spawnLabel(world, 0.5, y + 11.2, 12.5, "§d§l⚡ ШАНХАЙ — 2099 ⚡");
         spawnLabel(world, 0.5, y + 9.6, 12.5, "§b§l[ МЕГА-КОРПОРАЦИЯ КИБЕР-ПСОВ • ВОЙДИТЕ ВНУТРЬ ]");
+        spawnStoryNpc(world, -4.5, y, 6.5, 4, "shanghai_hacker", "§d§lХакер «Сайбер-Кызыл» §7[ПКМ]");
 
         placeRelicChests(world, y, ModItems.CYBER_CORE, ModItems.SAYANSKY_ENERGY,
                 new BlockPos(-14, y, 24), new BlockPos(14, y, 24), new BlockPos(0, y, 44));
@@ -346,7 +363,9 @@ public class ArenaBuilder {
             }
             set(world, px, y + 12, pz, Blocks.END_ROD);
         }
-        spawnLabel(world, 0.5, y + 8.5, 24.5, "§4§l⚡ РАЗЛОМ ГРОМА — ЛОГОВО ТИТАНА-ПСА ⚡");
+        spawnLabel(world, 0.5, y + 8.5, 24.5, "§4§l⚡ РАЗЛОМ ГРОМА — БИТВА БОГОВ И СОБАКИ-УНИЧТОЖИТЕЛЯ ⚡");
+        spawnStoryNpc(world, -5.0, y, -1.5, 5, "supreme_lama", "§6§lВерховный Лама Тывы §7[ПКМ: Призвать Богов!]");
+        buildOvaaAltar(world, 5, y, -1);
         placeRelicChests(world, y, ModItems.THUNDER_SHARD, ModItems.SAYANSKY_ENERGY,
                 new BlockPos(-16, y, 12), new BlockPos(16, y, 12), new BlockPos(0, y, 30));
     }
@@ -389,4 +408,28 @@ public class ArenaBuilder {
     private static void set(ServerWorld w, int x, int y, int z, Block block) {
         w.setBlockState(new BlockPos(x, y, z), block.getDefaultState(), 2);
     }
+
+    private static void spawnStoryNpc(ServerWorld world, double x, double y, double z,
+                                      int skinType, String dialogueId, String displayName) {
+        StoryNpcEntity npc = ModEntities.STORY_NPC.create(world);
+        if (npc != null) {
+            npc.configureNpc(skinType, dialogueId);
+            npc.setCustomName(Text.literal(displayName));
+            npc.setCustomNameVisible(true);
+            npc.refreshPositionAndAngles(x, y, z, 180f, 0f);
+            world.spawnEntity(npc);
+        }
+    }
+
+    private static void buildOvaaAltar(ServerWorld world, int cx, int y, int cz) {
+        // Sacred Tuva Shamanic Ovaa Stone Cairn + Soul Campfire for Rituals!
+        fill(world, cx - 1, y, cz - 1, cx + 1, y, cz + 1, Blocks.MOSSY_COBBLESTONE);
+        set(world, cx, y + 1, cz, Blocks.SOUL_CAMPFIRE);
+        set(world, cx - 1, y + 1, cz - 1, Blocks.GOLD_BLOCK);
+        set(world, cx + 1, y + 1, cz + 1, Blocks.GOLD_BLOCK);
+        set(world, cx, y + 2, cz + 1, Blocks.OAK_FENCE);
+        set(world, cx, y + 3, cz + 1, Blocks.LIGHT_BLUE_WOOL); // sacred khadag ribbon!
+        spawnLabel(world, cx + 0.5, y + 4.3, cz + 0.5, "§d✦ АЛТАРЬ ОВАА: УДАРЬТЕ В БУБЕН ДЛЯ РИТУАЛА! ✦");
+    }
+
 }

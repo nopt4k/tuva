@@ -56,6 +56,34 @@ public class TuvaCommands {
                             p.sendMessage(Text.literal("§a🥤 Выдан полный дегустационный набор напитков из Минусинска!"), false);
                             return 1;
                         }))
+                .then(CommandManager.literal("player")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_MUSIC_PLAYER, 1));
+                            p.sendMessage(Text.literal("§d🎵 Выдан Тувинский Плеер «Кызыл-Бит»! (ПКМ — треки, Shift+ПКМ — стоп)"), false);
+                            return 1;
+                        }))
+                .then(CommandManager.literal("shaman")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            p.giveItemStack(new ItemStack(ModItems.BEAR_PAW, 1));
+                            p.giveItemStack(new ItemStack(ModItems.SHAMAN_DRUM, 1));
+                            p.giveItemStack(new ItemStack(ModItems.KHOOMEI_TALISMAN, 1));
+                            p.sendMessage(Text.literal("§d🥁 Выдан набор Шамана: Медвежья лапа, Бубен Дүңгүр и Амулет Хөөмей!"), false);
+                            return 1;
+                        }))
+                .then(CommandManager.literal("ritual")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            CampaignManager.performShamanicRitual(ctx.getSource().getServer(), p);
+                            return 1;
+                        }))
+                .then(CommandManager.literal("deities")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            CampaignManager.summonBuddhistDeitiesFromHeaven(ctx.getSource().getServer(), p.getServerWorld());
+                            return 1;
+                        }))
                 .then(CommandManager.literal("dogjoke")
                         .executes(ctx -> {
                             ctx.getSource().getServer().getPlayerManager().broadcast(

@@ -20,6 +20,10 @@ import net.minecraft.util.Rarity;
 public class ModItems {
     // Core & Weapons
     public static Item TIME_WATCH;
+    public static Item TUVA_MUSIC_PLAYER;
+    public static Item BEAR_PAW;
+    public static Item SHAMAN_DRUM;
+    public static Item KHOOMEI_TALISMAN;
     public static Item SCYTHIAN_BOW;
     public static Item NOMAD_SABER;
     public static Item REVOLVER_1914;
@@ -53,6 +57,10 @@ public class ModItems {
 
     public static void registerAll() {
         TIME_WATCH = reg("tuva_time_watch", new TimeWatchItem(new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
+        TUVA_MUSIC_PLAYER = reg("tuva_music_player", new TuvaMusicPlayerItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+        BEAR_PAW = reg("bear_paw", new BearPawItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+        SHAMAN_DRUM = reg("shaman_drum", new ShamanDrumItem(new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
+        KHOOMEI_TALISMAN = reg("khoomei_talisman", new KhoomeiTalismanItem(new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
         SCYTHIAN_BOW = reg("scythian_bow", new ScythianBowItem(new FabricItemSettings().maxDamage(750).rarity(Rarity.RARE)));
         NOMAD_SABER = reg("nomad_saber", new SwordItem(ToolMaterials.DIAMOND, 5, -2.0f, new FabricItemSettings().maxDamage(900).rarity(Rarity.RARE)));
 
@@ -130,6 +138,10 @@ public class ModItems {
                         .displayName(Text.translatable("itemGroup.tuvachronicles.main"))
                         .entries((ctx, entries) -> {
                             entries.add(TIME_WATCH);
+                            entries.add(TUVA_MUSIC_PLAYER);
+                            entries.add(BEAR_PAW);
+                            entries.add(SHAMAN_DRUM);
+                            entries.add(KHOOMEI_TALISMAN);
                             entries.add(SCYTHIAN_BOW);
                             entries.add(NOMAD_SABER);
                             entries.add(REVOLVER_1914);

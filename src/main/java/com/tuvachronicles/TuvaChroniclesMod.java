@@ -5,6 +5,7 @@ import com.tuvachronicles.command.TuvaCommands;
 import com.tuvachronicles.entity.ModEntities;
 import com.tuvachronicles.item.ModItems;
 import com.tuvachronicles.network.ModNetworking;
+import com.tuvachronicles.sound.ModSounds;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import software.bernie.geckolib.GeckoLib;
 
 public class TuvaChroniclesMod implements ModInitializer {
     public static final String MOD_ID = "tuvachronicles";
@@ -21,8 +23,10 @@ public class TuvaChroniclesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("Initializing Tuva Time Chronicles (8-Era Co-op Adventure)...");
+        LOGGER.info("Initializing Tuva Time Chronicles v2.0 (GeckoLib 4 + 3D Models)...");
+        GeckoLib.initialize();
 
+        ModSounds.registerAll();
         ModItems.registerAll();
         ModEntities.registerAll();
         ModNetworking.registerServerPackets();
@@ -43,6 +47,6 @@ public class TuvaChroniclesMod implements ModInitializer {
 
         UseEntityCallback.EVENT.register(CampaignManager::onPlayerInteractEntity);
 
-        LOGGER.info("Tuva Time Chronicles ready!");
+        LOGGER.info("Tuva Time Chronicles v2.0 ready!");
     }
 }

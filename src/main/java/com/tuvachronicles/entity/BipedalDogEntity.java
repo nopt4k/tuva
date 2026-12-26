@@ -26,26 +26,32 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
 /**
- * Custom Bipedal Sentient / Imperial / Cybernetic / Titan Dog entity!
- * Variants:
- *  0 = SENTIENT_TUVA_FRIENDLY (Modern Kyzyl talking dog — tells jokes, does not attack!)
- *  1 = IMPERIAL_GUARD (Era VI: Tuva Dog Empire soldier)
- *  2 = IMPERIAL_BOSS (Era VI: General Barsik / Emperor Alabay)
- *  3 = CYBER_DOG (Era VII: Shanghai 2099 bipedal cyber-dog — spots player, turns ENRAGED, kills!)
- *  4 = CYBER_BOSS (Era VII: Cyber-Hound V2 / Alpha Rex-9000)
- *  5 = TITAN_DOG (Era VIII: Mega-giant bipedal dog — slams ground -> massive explosions & thunder!)
+ * GeckoLib-animated Bipedal Sentient / Imperial / Cybernetic / Titan Dog!
  */
-public class BipedalDogEntity extends HostileEntity {
+public class BipedalDogEntity extends HostileEntity implements GeoEntity {
     public static final int VAR_FRIENDLY_TUVA = 0;
     public static final int VAR_IMPERIAL_GUARD = 1;
     public static final int VAR_IMPERIAL_BOSS = 2;
     public static final int VAR_CYBER_DOG = 3;
     public static final int VAR_CYBER_BOSS = 4;
     public static final int VAR_TITAN_DOG = 5;
+
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.bipedal_dog.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.bipedal_dog.walk");
+    private static final RawAnimation ANIM_ENRAGED_RUN = RawAnimation.begin().thenLoop("animation.bipedal_dog.enraged_run");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.bipedal_dog.attack");
+    private static final RawAnimation ANIM_SLAM = RawAnimation.begin().thenPlay("animation.bipedal_dog.slam");
 
     private static final TrackedData<Integer> VARIANT =
             DataTracker.registerData(BipedalDogEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -55,6 +61,8 @@ public class BipedalDogEntity extends HostileEntity {
             DataTracker.registerData(BipedalDogEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Float> RENDER_SCALE =
             DataTracker.registerData(BipedalDogEntity.class, TrackedDataHandlerRegistry.FLOAT);
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private int abilityTimer = 60;
     private int slamChargeTicks = 0;
@@ -108,6 +116,31 @@ public class BipedalDogEntity extends HostileEntity {
         });
     }
 
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "movement", 4, state -> {
+            if (this.isSlamming()) {
+                return state.setAndContinue(ANIM_SLAM);
+            }
+            if (state.isMoving()) {
+                return state.setAndContinue(this.isEnraged() ? ANIM_ENRAGED_RUN : ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+
+        controllers.add(new AnimationController<>(this, "combat", 2, state -> {
+            if (this.handSwinging && !this.isSlamming()) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            return PlayState.STOP;
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
     public void configure(int variant, float scale, double maxHp, double damage, double speed) {
         this.dataTracker.set(VARIANT, variant);
         this.dataTracker.set(RENDER_SCALE, scale);
@@ -153,7 +186,6 @@ public class BipedalDogEntity extends HostileEntity {
         LivingEntity target = this.getTarget();
         MinecraftServer server = this.getServer();
 
-        // CYBER DOGS (Shanghai 2099): spot players -> ENRAGE -> Glitch FX + angry bark + laser burst!
         if ((var == VAR_CYBER_DOG || var == VAR_CYBER_BOSS) && target != null && target.isAlive()) {
             if (!isEnraged() && this.squaredDistanceTo(target) < 32 * 32) {
                 this.dataTracker.set(ENRAGED, true);
@@ -168,7 +200,6 @@ public class BipedalDogEntity extends HostileEntity {
                 }
             }
             if (--abilityTimer <= 0 && this.canSee(target)) {
-                // Fire cyber-plasma bolt from visor
                 BulletProjectileEntity bolt = new BulletProjectileEntity(this.getWorld(), this,
                         var == VAR_CYBER_BOSS ? 9.0f : 6.0f, true);
                 bolt.setVelocity(target.getX() - this.getX(),
@@ -180,14 +211,12 @@ public class BipedalDogEntity extends HostileEntity {
             }
         }
 
-        // IMPERIAL DOGS (Era VI: Great Tuva Superpower): boast about ruling Earth!
         if ((var == VAR_IMPERIAL_GUARD || var == VAR_IMPERIAL_BOSS) && target != null) {
             if (--chatterCooldown <= 0 && server != null) {
                 chatterCooldown = 220;
                 server.getPlayerManager().broadcast(Text.literal(DogJokes.randomImperialQuote()), false);
             }
             if (var == VAR_IMPERIAL_BOSS && --abilityTimer <= 0) {
-                // Imperial roar shockwave
                 this.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.4f, 0.85f);
                 if (this.getWorld() instanceof ServerWorld sw) {
                     sw.spawnParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 1.5, this.getZ(),
@@ -197,7 +226,6 @@ public class BipedalDogEntity extends HostileEntity {
             }
         }
 
-        // TITAN DOG (Era VIII: Thunder Rift Final Boss): GROUND SLAM -> EXPLOSIONS + THUNDER + CAMERA SHAKE!
         if (var == VAR_TITAN_DOG && target != null && target.isAlive()) {
             if (slamChargeTicks > 0) {
                 slamChargeTicks--;
@@ -210,7 +238,6 @@ public class BipedalDogEntity extends HostileEntity {
                     executeTitanGroundSlam(server);
                 }
             } else if (--abilityTimer <= 0) {
-                // Begin ground slam telegraph (1.5 seconds of raising huge arms!)
                 this.dataTracker.set(SLAMMING, true);
                 this.slamChargeTicks = 30;
                 this.playSound(SoundEvents.ENTITY_WITHER_SPAWN, 1.6f, 0.6f);
@@ -236,13 +263,11 @@ public class BipedalDogEntity extends HostileEntity {
         sw.playSound(null, center.x, center.y, center.z,
                 SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 3.5f, 0.55f);
 
-        // Camera shake + thunder flash for all 3 players!
         if (server != null) {
             ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 2.4f, 35);
             ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.95f, 18);
         }
 
-        // Radial ground explosions around the Titan Dog!
         int rings = this.getHealth() < this.getMaxHealth() * 0.5f ? 8 : 5;
         for (int i = 0; i < rings; i++) {
             double angle = (Math.PI * 2.0 * i) / rings + this.random.nextDouble() * 0.4;
@@ -251,7 +276,6 @@ public class BipedalDogEntity extends HostileEntity {
             double ez = center.z + Math.sin(angle) * dist;
             double ey = center.y;
 
-            // Real terrain-cracking explosion (power 2.6) + visual lightning!
             sw.createExplosion(this, ex, ey, ez, 2.6f, World.ExplosionSourceType.MOB);
 
             LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(sw);
@@ -262,7 +286,6 @@ public class BipedalDogEntity extends HostileEntity {
             }
         }
 
-        // Shockwave launch & damage to nearby grounded players
         Box shockBox = this.getBoundingBox().expand(14.0, 4.0, 14.0);
         List<ServerPlayerEntity> nearby = sw.getEntitiesByClass(ServerPlayerEntity.class, shockBox, p -> !p.isSpectator());
         for (ServerPlayerEntity p : nearby) {

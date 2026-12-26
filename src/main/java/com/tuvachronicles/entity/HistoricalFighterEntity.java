@@ -17,14 +17,31 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class HistoricalFighterEntity extends HostileEntity {
-    // Variants: 0=Scythian, 1=Mongol, 2=Bandit1914, 3=Soldier1941, 4=ShanghaiDrone
+/**
+ * GeckoLib-animated Historical Era Fighter (Scythian, Mongol, 1914 Bandit, 1941 Soldier, Shanghai Drone)
+ */
+public class HistoricalFighterEntity extends HostileEntity implements GeoEntity {
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.historical_fighter.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.historical_fighter.walk");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.historical_fighter.attack");
+    private static final RawAnimation ANIM_AIM = RawAnimation.begin().thenLoop("animation.historical_fighter.aim");
+
     private static final TrackedData<Integer> VARIANT =
             DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> RANGED =
             DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> AIMING =
+            DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int shootCooldown = 30;
 
     public HistoricalFighterEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -44,6 +61,7 @@ public class HistoricalFighterEntity extends HostileEntity {
         super.initDataTracker();
         this.dataTracker.startTracking(VARIANT, 0);
         this.dataTracker.startTracking(RANGED, false);
+        this.dataTracker.startTracking(AIMING, false);
     }
 
     @Override
@@ -54,6 +72,31 @@ public class HistoricalFighterEntity extends HostileEntity {
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 24.0f));
         this.targetSelector.add(1, new RevengeGoal(this));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "movement", 4, state -> {
+            if (state.isMoving()) {
+                return state.setAndContinue(ANIM_WALK);
+            }
+            return state.setAndContinue(ANIM_IDLE);
+        }));
+
+        controllers.add(new AnimationController<>(this, "combat", 2, state -> {
+            if (this.isAimingWeapon()) {
+                return state.setAndContinue(ANIM_AIM);
+            }
+            if (this.handSwinging) {
+                return state.setAndContinue(ANIM_ATTACK);
+            }
+            return PlayState.STOP;
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
     }
 
     public void configure(int variant, boolean ranged, double maxHealth, double attackDamage, double speed) {
@@ -69,7 +112,7 @@ public class HistoricalFighterEntity extends HostileEntity {
 
         switch (variant) {
             case 0 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : ModItems.NOMAD_SABER));
-            case 1 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : Items.IRON_SWORD));
+            case 1 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : ModItems.NOMAD_SABER));
             case 2 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.REVOLVER_1914 : Items.IRON_AXE));
             case 3 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.MOSIN_RIFLE : Items.IRON_SWORD));
             case 4 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.SHANGHAI_PLASMA_CARBINE));
@@ -77,22 +120,20 @@ public class HistoricalFighterEntity extends HostileEntity {
         this.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0f);
     }
 
-    public int getVariant() {
-        return this.dataTracker.get(VARIANT);
-    }
-
-    public boolean isRangedFighter() {
-        return this.dataTracker.get(RANGED);
-    }
+    public int getVariant() { return this.dataTracker.get(VARIANT); }
+    public boolean isRangedFighter() { return this.dataTracker.get(RANGED); }
+    public boolean isAimingWeapon() { return this.dataTracker.get(AIMING); }
 
     @Override
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient && isRangedFighter()) {
             LivingEntity target = this.getTarget();
+            boolean shouldAim = false;
             if (target != null && target.isAlive() && this.canSee(target)) {
                 double distSq = this.squaredDistanceTo(target);
                 if (distSq < 32 * 32 && distSq > 4.0) {
+                    shouldAim = true;
                     if (--shootCooldown <= 0) {
                         int v = getVariant();
                         boolean plasma = (v == 4);
@@ -113,6 +154,7 @@ public class HistoricalFighterEntity extends HostileEntity {
                     }
                 }
             }
+            this.dataTracker.set(AIMING, shouldAim);
         }
     }
 

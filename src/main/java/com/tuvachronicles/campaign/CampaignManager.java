@@ -1,6 +1,14 @@
 package com.tuvachronicles.campaign;
 
+import com.tuvachronicles.dialogue.DialogueManager;
 import com.tuvachronicles.entity.BipedalDogEntity;
+import com.tuvachronicles.entity.BuddhistDeityEntity;
+import com.tuvachronicles.entity.StoryNpcEntity;
+import com.tuvachronicles.item.TuvaMusicPlayerItem;
+import com.tuvachronicles.sound.ModSounds;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.sound.SoundEvent;
 import com.tuvachronicles.entity.HistoricalFighterEntity;
 import com.tuvachronicles.entity.ModEntities;
 import com.tuvachronicles.item.ModItems;
@@ -44,6 +52,7 @@ public class CampaignManager {
     private static int nextWaveDelay = 0;
     private static int mortarCooldown = 140;
     private static int thunderCooldown = 90;
+    private static boolean deitiesSummonedThisFight = false;
     private static final Random RNG = new Random();
 
     // =========================================================================
@@ -130,6 +139,8 @@ public class CampaignManager {
     public static void jumpAllPlayersToEra(MinecraftServer server, TuvaEra targetEra) {
         CampaignState state = CampaignState.get(server);
         clearActiveCombat(server);
+        deitiesSummonedThisFight = false;
+        TuvaMusicPlayerItem.stopAllPlayerTracks(server);
 
         if (targetEra == TuvaEra.HOME) {
             returnHomeFinale(server);
@@ -342,6 +353,7 @@ public class CampaignManager {
         clearBossBar();
 
         int wave = state.currentWave;
+        if (wave == 1) startEraBattleMusic(server, world, era);
         int playerScale = Math.max(1, server.getPlayerManager().getPlayerList().size());
         boolean isMiniBossWave = (era.totalWaves >= 3 && wave == era.totalWaves - 1);
         boolean isBossWave = (wave >= era.totalWaves);
@@ -478,13 +490,16 @@ public class CampaignManager {
             BipedalDogEntity d = ModEntities.BIPEDAL_DOG.create(world);
             if (d != null) {
                 bossTitle = mainBoss
-                        ? "§4§l⚡ МЕГА-ТИТАН ПЁС — ХРАНИТЕЛЬ РАЗЛОМА ГРОМА ⚡"
+                        ? "§4§l⚡ МЕГА-СОБАКА-УНИЧТОЖИТЕЛЬ РАЗЛОМА ГРОМА ⚡"
                         : "§c★ Грозовой Страж Разлома";
                 d.configure(mainBoss ? BipedalDogEntity.VAR_TITAN_DOG : BipedalDogEntity.VAR_CYBER_BOSS,
-                        mainBoss ? 4.2f : 1.7f,
-                        (mainBoss ? 580 : 240) * hpMult, mainBoss ? 15.0 : 11.0, mainBoss ? 0.28 : 0.33);
+                        mainBoss ? 4.8f : 1.7f,
+                        (mainBoss ? 1150 : 260) * hpMult, mainBoss ? 16.0 : 11.0, mainBoss ? 0.29 : 0.33);
                 bossEntity = d;
                 barColor = BossBar.Color.RED;
+                if (mainBoss && !deitiesSummonedThisFight) {
+                    summonBuddhistDeitiesFromHeaven(server, world);
+                }
             }
         } else {
             HistoricalFighterEntity f = ModEntities.HISTORICAL_FIGHTER.create(world);
@@ -610,11 +625,24 @@ public class CampaignManager {
 
     public static ActionResult onPlayerInteractEntity(PlayerEntity player, World world, Hand hand,
                                                       Entity entity, @Nullable EntityHitResult hitResult) {
-        if (!world.isClient && hand == Hand.MAIN_HAND && entity instanceof BipedalDogEntity dog && dog.isFriendly()) {
-            player.sendMessage(Text.literal(DogJokes.randomTuvaJoke()), false);
-            world.playSound(null, dog.getX(), dog.getY(), dog.getZ(),
-                    SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 1.0f, 1.15f);
-            return ActionResult.SUCCESS;
+        if (!world.isClient && hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp) {
+            // If holding Bear Paw on a dog, let BearPawItem pet the dog directly!
+            if (sp.getStackInHand(hand).isOf(ModItems.BEAR_PAW) && entity instanceof BipedalDogEntity) {
+                return ActionResult.PASS;
+            }
+            if (entity instanceof StoryNpcEntity npc) {
+                npc.triggerTalkAnimation();
+                DialogueManager.openDialogue(sp, npc.getDialogueId());
+                world.playSound(null, npc.getX(), npc.getY(), npc.getZ(),
+                        SoundEvents.ENTITY_VILLAGER_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
+                return ActionResult.SUCCESS;
+            }
+            if (entity instanceof BipedalDogEntity dog && dog.isFriendly()) {
+                DialogueManager.openDialogue(sp, "tuva_dog_leader");
+                world.playSound(null, dog.getX(), dog.getY(), dog.getZ(),
+                        SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 1.0f, 1.15f);
+                return ActionResult.SUCCESS;
+            }
         }
         return ActionResult.PASS;
     }
@@ -625,6 +653,8 @@ public class CampaignManager {
     public static void returnHomeFinale(MinecraftServer server) {
         CampaignState state = CampaignState.get(server);
         clearActiveCombat(server);
+        deitiesSummonedThisFight = false;
+        TuvaMusicPlayerItem.stopAllPlayerTracks(server);
         ServerWorld overworld = server.getOverworld();
 
         state.currentEraIndex = 0;
@@ -635,6 +665,7 @@ public class CampaignManager {
 
         BlockPos home = state.homePos;
         ModNetworking.sendFxToAll(server, ModNetworking.FX_VICTORY_WHITE, 1.0f, 60);
+        playBattleTrack(server, overworld, ModSounds.MUSIC_CHUREEM_TYP_AAR, "Ишкин Оглу — Чүрээм тып аар (Финал)");
 
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             p.teleport(overworld, home.getX() + 0.5, home.getY() + 1.0, home.getZ() + 1.5, 180f, 0f);
@@ -684,4 +715,121 @@ public class CampaignManager {
         ModNetworking.syncHudToAll(server, era.index, state.currentWave, era.totalWaves,
                 state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
     }
+
+    // =========================================================================
+    // BATTLE MUSIC, SHAMANIC RITUALS & HEAVENLY BUDDHIST DEITIES!
+    // =========================================================================
+    public static void startEraBattleMusic(MinecraftServer server, ServerWorld world, TuvaEra era) {
+        switch (era) {
+            case SCYTHIAN, MONGOL, BELOTSARSK_1914 ->
+                    playBattleTrack(server, world, ModSounds.MUSIC_BATTLE_STEPPE, "Боевые барабаны степи и Хөөмей");
+            case FRONT_1941 ->
+                    playBattleTrack(server, world, ModSounds.MUSIC_BATTLE_FRONT, "Марш защитников ТНР 1941");
+            case MODERN_KYZYL, DOG_EMPIRE ->
+                    playBattleTrack(server, world, ModSounds.MUSIC_DISKA_SHAKE, "Ишкин Оглу — Дискошейк!");
+            case SHANGHAI_2099 ->
+                    playBattleTrack(server, world, ModSounds.MUSIC_SHANGHAI_RAVE, "Шанхай-2099 Кибер-Рейв");
+            case THUNDER_RIFT ->
+                    playBattleTrack(server, world, ModSounds.MUSIC_BATTLE_GODS_TITAN, "Битва Буддийских Богов против Уничтожителя!");
+            default -> {}
+        }
+    }
+
+    public static void playBattleTrack(MinecraftServer server, ServerWorld world, SoundEvent track, String label) {
+        if (server == null || world == null) return;
+        TuvaMusicPlayerItem.stopAllPlayerTracks(server);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.getWorld() == world) {
+                world.playSound(null, p.getX(), p.getY(), p.getZ(), track, SoundCategory.RECORDS, 0.9f, 1.0f);
+                break;
+            }
+        }
+        server.getPlayerManager().broadcast(Text.literal("§d♫ [Музыка битвы] §e" + label), true);
+    }
+
+    public static void performShamanicRitual(MinecraftServer server, ServerPlayerEntity caster) {
+        if (server == null || caster == null) return;
+        ServerWorld sw = caster.getServerWorld();
+        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+                ModSounds.SFX_SHAMAN_DRUM, SoundCategory.PLAYERS, 1.6f, 0.9f);
+        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+                ModSounds.SFX_KHOOMEI_CHANT, SoundCategory.PLAYERS, 1.5f, 1.0f);
+        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+                ModSounds.SFX_RITUAL_BELL, SoundCategory.PLAYERS, 1.3f, 1.0f);
+
+        // Tall ascending pillar of fire & spirit particles + cosmetic lightning!
+        for (int h = 0; h < 18; h++) {
+            sw.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    caster.getX(), caster.getY() + h * 0.6, caster.getZ(), 6, 1.2, 0.2, 1.2, 0.04);
+            sw.spawnParticles(ParticleTypes.END_ROD,
+                    caster.getX(), caster.getY() + h * 0.6, caster.getZ(), 3, 1.6, 0.2, 1.6, 0.03);
+        }
+        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(sw);
+        if (bolt != null) {
+            bolt.refreshPositionAfterTeleport(caster.getX(), caster.getY(), caster.getZ());
+            bolt.setCosmetic(true);
+            sw.spawnEntity(bolt);
+        }
+
+        ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.65f, 14);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            p.setHealth(p.getMaxHealth());
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600, 1));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 1));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1));
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 600, 2));
+        }
+        server.getPlayerManager().broadcast(
+                Text.literal("§6§l🔥 [ВЕЛИКИЙ ШАМАНСКИЙ РИТУАЛ] §fДухи предков Тывы откликнулись на бубен и хөөмей! Вся команда исцелена и усилена!"),
+                false
+        );
+    }
+
+    public static void summonBuddhistDeitiesFromHeaven(MinecraftServer server, ServerWorld world) {
+        if (server == null || world == null) return;
+        deitiesSummonedThisFight = true;
+
+        ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.95f, 25);
+        ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.4f, 25);
+
+        world.playSound(null, 0.5, 70.0, 18.0, ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 3.0f, 0.95f);
+        world.playSound(null, 0.5, 70.0, 18.0, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, 2.5f, 0.8f);
+
+        server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
+        server.getPlayerManager().broadcast(
+                Text.literal("§6§l☸ НЕБЕСА РАЗВЕРЗЛИСЬ! ВСЕ БУДДИЙСКИЕ БОГИ СПУСКАЮТСЯ С НЕБЕС НА БИТВУ С МЕГА-СОБАКОЙ-УНИЧТОЖИТЕЛЕМ! ☸"),
+                false
+        );
+        server.getPlayerManager().broadcast(
+                Text.literal("§e• Золотой Будда Шакьямуни • Белая Тара • Гневный Махакала • Авалокитешвара вступили в бой!"),
+                false
+        );
+        server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
+
+        double[][] spawnOffsets = {{-12, 10}, {12, 10}, {-12, 26}, {12, 26}};
+        for (int i = 0; i < 4; i++) {
+            BuddhistDeityEntity deity = ModEntities.BUDDHIST_DEITY.create(world);
+            if (deity != null) {
+                double sx = spawnOffsets[i][0];
+                double sz = spawnOffsets[i][1];
+                double startY = 98.0 + i * 3.0; // HIGH IN THE HEAVENS!
+                double hoverY = 70.5 + (i % 2) * 2.5;
+                deity.configureDeity(i, hoverY, i);
+                deity.refreshPositionAndAngles(sx, startY, sz, 0f, 0f);
+                world.spawnEntity(deity);
+
+                // Heavenly vertical beam of light from the clouds down to the ground!
+                for (int y = 65; y <= (int) startY; y += 2) {
+                    world.spawnParticles(ParticleTypes.END_ROD, sx, y, sz, 4, 0.6, 0.4, 0.6, 0.02);
+                }
+                LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
+                if (bolt != null) {
+                    bolt.refreshPositionAfterTeleport(sx, 65.0, sz);
+                    bolt.setCosmetic(true);
+                    world.spawnEntity(bolt);
+                }
+            }
+        }
+    }
+
 }
