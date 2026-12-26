@@ -1,0 +1,275 @@
+{
+  "textures": {
+    "fur": "tuvachronicles:item/mat_bear_fur",
+    "silk": "tuvachronicles:item/mat_deel_crimson",
+    "gold": "tuvachronicles:item/mat_gold",
+    "turq": "tuvachronicles:item/mat_turquoise",
+    "particle": "tuvachronicles:item/mat_deel_crimson"
+  },
+  "elements": [
+    {
+      "name": "fur_brim",
+      "from": [
+        3.2,
+        2.5,
+        3.2
+      ],
+      "to": [
+        12.8,
+        5.5,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fur"
+        },
+        "east": {
+          "texture": "#fur"
+        },
+        "south": {
+          "texture": "#fur"
+        },
+        "west": {
+          "texture": "#fur"
+        },
+        "up": {
+          "texture": "#fur"
+        },
+        "down": {
+          "texture": "#fur"
+        }
+      }
+    },
+    {
+      "name": "crown_low",
+      "from": [
+        4.2,
+        5.5,
+        4.2
+      ],
+      "to": [
+        11.8,
+        9.2,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "down": {
+          "texture": "#silk"
+        }
+      }
+    },
+    {
+      "name": "crown_peak",
+      "from": [
+        5.6,
+        9.2,
+        5.6
+      ],
+      "to": [
+        10.4,
+        12.2,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#silk"
+        },
+        "east": {
+          "texture": "#silk"
+        },
+        "south": {
+          "texture": "#silk"
+        },
+        "west": {
+          "texture": "#silk"
+        },
+        "up": {
+          "texture": "#silk"
+        },
+        "down": {
+          "texture": "#silk"
+        }
+      }
+    },
+    {
+      "name": "gold_finial",
+      "from": [
+        7.0,
+        12.2,
+        7.0
+      ],
+      "to": [
+        9.0,
+        14.2,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "front_badge",
+      "from": [
+        6.8,
+        4.2,
+        2.9
+      ],
+      "to": [
+        9.2,
+        6.2,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#turq"
+        },
+        "east": {
+          "texture": "#turq"
+        },
+        "south": {
+          "texture": "#turq"
+        },
+        "west": {
+          "texture": "#turq"
+        },
+        "up": {
+          "texture": "#turq"
+        },
+        "down": {
+          "texture": "#turq"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        22,
+        40,
+        0
+      ],
+      "translation": [
+        0,
+        0.6,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

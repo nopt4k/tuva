@@ -1,0 +1,374 @@
+{
+  "textures": {
+    "plate": "tuvachronicles:item/mat_piala_bowl",
+    "dough": "tuvachronicles:item/mat_buuza_dough",
+    "meat": "tuvachronicles:item/mat_sogaja_meat",
+    "gold": "tuvachronicles:item/mat_gold",
+    "particle": "tuvachronicles:item/mat_buuza_dough"
+  },
+  "elements": [
+    {
+      "name": "plate",
+      "from": [
+        2.5,
+        2.0,
+        2.5
+      ],
+      "to": [
+        13.5,
+        3.2,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate"
+        },
+        "east": {
+          "texture": "#plate"
+        },
+        "south": {
+          "texture": "#plate"
+        },
+        "west": {
+          "texture": "#plate"
+        },
+        "up": {
+          "texture": "#plate"
+        },
+        "down": {
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "name": "plate_rim",
+      "from": [
+        2.3,
+        2.8,
+        2.3
+      ],
+      "to": [
+        13.7,
+        3.5,
+        13.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "buuza_1",
+      "from": [
+        3.6,
+        3.2,
+        3.8
+      ],
+      "to": [
+        7.8,
+        6.6,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dough"
+        },
+        "east": {
+          "texture": "#dough"
+        },
+        "south": {
+          "texture": "#dough"
+        },
+        "west": {
+          "texture": "#dough"
+        },
+        "up": {
+          "texture": "#dough"
+        },
+        "down": {
+          "texture": "#dough"
+        }
+      }
+    },
+    {
+      "name": "buuza_1_t",
+      "from": [
+        4.8,
+        6.6,
+        5.0
+      ],
+      "to": [
+        6.6,
+        7.6,
+        6.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#meat"
+        },
+        "east": {
+          "texture": "#meat"
+        },
+        "south": {
+          "texture": "#meat"
+        },
+        "west": {
+          "texture": "#meat"
+        },
+        "up": {
+          "texture": "#meat"
+        },
+        "down": {
+          "texture": "#meat"
+        }
+      }
+    },
+    {
+      "name": "buuza_2",
+      "from": [
+        8.2,
+        3.2,
+        4.2
+      ],
+      "to": [
+        12.4,
+        6.6,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dough"
+        },
+        "east": {
+          "texture": "#dough"
+        },
+        "south": {
+          "texture": "#dough"
+        },
+        "west": {
+          "texture": "#dough"
+        },
+        "up": {
+          "texture": "#dough"
+        },
+        "down": {
+          "texture": "#dough"
+        }
+      }
+    },
+    {
+      "name": "buuza_2_t",
+      "from": [
+        9.4,
+        6.6,
+        5.4
+      ],
+      "to": [
+        11.2,
+        7.6,
+        7.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#meat"
+        },
+        "east": {
+          "texture": "#meat"
+        },
+        "south": {
+          "texture": "#meat"
+        },
+        "west": {
+          "texture": "#meat"
+        },
+        "up": {
+          "texture": "#meat"
+        },
+        "down": {
+          "texture": "#meat"
+        }
+      }
+    },
+    {
+      "name": "buuza_3",
+      "from": [
+        5.8,
+        3.2,
+        8.2
+      ],
+      "to": [
+        10.0,
+        6.6,
+        12.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dough"
+        },
+        "east": {
+          "texture": "#dough"
+        },
+        "south": {
+          "texture": "#dough"
+        },
+        "west": {
+          "texture": "#dough"
+        },
+        "up": {
+          "texture": "#dough"
+        },
+        "down": {
+          "texture": "#dough"
+        }
+      }
+    },
+    {
+      "name": "buuza_3_t",
+      "from": [
+        7.0,
+        6.6,
+        9.4
+      ],
+      "to": [
+        8.8,
+        7.6,
+        11.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#meat"
+        },
+        "east": {
+          "texture": "#meat"
+        },
+        "south": {
+          "texture": "#meat"
+        },
+        "west": {
+          "texture": "#meat"
+        },
+        "up": {
+          "texture": "#meat"
+        },
+        "down": {
+          "texture": "#meat"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        22,
+        40,
+        0
+      ],
+      "translation": [
+        0,
+        0.6,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}
