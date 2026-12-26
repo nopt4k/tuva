@@ -1,0 +1,374 @@
+{
+  "textures": {
+    "gold": "tuvachronicles:item/mat_gold",
+    "turq": "tuvachronicles:item/mat_turquoise",
+    "cyan": "tuvachronicles:item/mat_neon_cyan",
+    "red": "tuvachronicles:item/mat_wax_red",
+    "particle": "tuvachronicles:item/mat_turquoise"
+  },
+  "elements": [
+    {
+      "name": "outer_ring_t",
+      "from": [
+        5.0,
+        11.0,
+        7.0
+      ],
+      "to": [
+        11.0,
+        12.4,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "outer_ring_b",
+      "from": [
+        5.0,
+        3.6,
+        7.0
+      ],
+      "to": [
+        11.0,
+        5.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "outer_ring_l",
+      "from": [
+        3.6,
+        5.0,
+        7.0
+      ],
+      "to": [
+        5.0,
+        11.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "outer_ring_r",
+      "from": [
+        11.0,
+        5.0,
+        7.0
+      ],
+      "to": [
+        12.4,
+        11.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "khomus_frame",
+      "from": [
+        6.4,
+        5.0,
+        7.2
+      ],
+      "to": [
+        9.6,
+        11.0,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#turq"
+        },
+        "east": {
+          "texture": "#turq"
+        },
+        "south": {
+          "texture": "#turq"
+        },
+        "west": {
+          "texture": "#turq"
+        },
+        "up": {
+          "texture": "#turq"
+        },
+        "down": {
+          "texture": "#turq"
+        }
+      }
+    },
+    {
+      "name": "sound_tongue",
+      "from": [
+        7.6,
+        4.4,
+        6.6
+      ],
+      "to": [
+        8.4,
+        12.8,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cyan"
+        },
+        "east": {
+          "texture": "#cyan"
+        },
+        "south": {
+          "texture": "#cyan"
+        },
+        "west": {
+          "texture": "#cyan"
+        },
+        "up": {
+          "texture": "#cyan"
+        },
+        "down": {
+          "texture": "#cyan"
+        }
+      }
+    },
+    {
+      "name": "top_crown",
+      "from": [
+        6.8,
+        12.4,
+        7.2
+      ],
+      "to": [
+        9.2,
+        14.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "tassel_cord",
+      "from": [
+        7.4,
+        1.0,
+        7.4
+      ],
+      "to": [
+        8.6,
+        3.6,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        8,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        8,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        155,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.6,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        155,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.6,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        20,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        0.4,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

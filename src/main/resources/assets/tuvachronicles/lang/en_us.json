@@ -20,5 +20,11 @@
   "item.tuvachronicles.cyber_core": "Shanghai Cyber Core",
   "item.tuvachronicles.thunder_shard": "Thunder Rift Shard",
   "entity.tuvachronicles.bipedal_dog": "Sentient Dog",
-  "entity.tuvachronicles.historical_fighter": "Era Fighter"
+  "entity.tuvachronicles.historical_fighter": "Era Fighter",
+  "item.tuvachronicles.tuva_music_player": "Tuva Music Player \"Kyzyl-Beat\"",
+  "item.tuvachronicles.bear_paw": "Shaman Bear Paw",
+  "item.tuvachronicles.shaman_drum": "Shaman Drum (Dungur)",
+  "item.tuvachronicles.khoomei_talisman": "Khoomei Throat-Singing Talisman",
+  "entity.tuvachronicles.story_npc": "Story Character",
+  "entity.tuvachronicles.buddhist_deity": "Heavenly Buddhist Deity"
 }

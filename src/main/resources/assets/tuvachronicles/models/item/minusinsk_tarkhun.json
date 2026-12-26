@@ -1,6 +1,391 @@
 {
-  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "tuvachronicles:item/minusinsk_tarkhun"
+    "glass": "tuvachronicles:item/mat_glass",
+    "liq": "tuvachronicles:item/drink_tarkhun_liq",
+    "lbl": "tuvachronicles:item/drink_tarkhun_lbl",
+    "cap": "tuvachronicles:item/drink_tarkhun_liq",
+    "particle": "tuvachronicles:item/mat_glass"
+  },
+  "elements": [
+    {
+      "name": "bottle_base",
+      "from": [
+        5.4,
+        1.0,
+        5.4
+      ],
+      "to": [
+        10.6,
+        1.9,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "liquid_body",
+      "from": [
+        5.4,
+        1.9,
+        5.4
+      ],
+      "to": [
+        10.6,
+        9.4,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liq"
+        },
+        "east": {
+          "texture": "#liq"
+        },
+        "south": {
+          "texture": "#liq"
+        },
+        "west": {
+          "texture": "#liq"
+        },
+        "up": {
+          "texture": "#liq"
+        },
+        "down": {
+          "texture": "#liq"
+        }
+      }
+    },
+    {
+      "name": "paper_label",
+      "from": [
+        5.25,
+        4.1,
+        5.25
+      ],
+      "to": [
+        10.75,
+        7.6,
+        10.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lbl"
+        },
+        "east": {
+          "texture": "#lbl"
+        },
+        "south": {
+          "texture": "#lbl"
+        },
+        "west": {
+          "texture": "#lbl"
+        },
+        "up": {
+          "texture": "#lbl"
+        },
+        "down": {
+          "texture": "#lbl"
+        }
+      }
+    },
+    {
+      "name": "liquid_top",
+      "from": [
+        5.9,
+        9.4,
+        5.9
+      ],
+      "to": [
+        10.1,
+        10.5,
+        10.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liq"
+        },
+        "east": {
+          "texture": "#liq"
+        },
+        "south": {
+          "texture": "#liq"
+        },
+        "west": {
+          "texture": "#liq"
+        },
+        "up": {
+          "texture": "#liq"
+        },
+        "down": {
+          "texture": "#liq"
+        }
+      }
+    },
+    {
+      "name": "shoulder_glass",
+      "from": [
+        6.2,
+        10.5,
+        6.2
+      ],
+      "to": [
+        9.8,
+        11.5,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "neck",
+      "from": [
+        6.6,
+        11.5,
+        6.6
+      ],
+      "to": [
+        9.4,
+        13.7,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "neck_band",
+      "from": [
+        6.45,
+        13.0,
+        6.45
+      ],
+      "to": [
+        9.55,
+        13.7,
+        9.55
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lbl"
+        },
+        "east": {
+          "texture": "#lbl"
+        },
+        "south": {
+          "texture": "#lbl"
+        },
+        "west": {
+          "texture": "#lbl"
+        },
+        "up": {
+          "texture": "#lbl"
+        },
+        "down": {
+          "texture": "#lbl"
+        }
+      }
+    },
+    {
+      "name": "bottle_cap",
+      "from": [
+        6.4,
+        13.7,
+        6.4
+      ],
+      "to": [
+        9.6,
+        14.8,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cap"
+        },
+        "east": {
+          "texture": "#cap"
+        },
+        "south": {
+          "texture": "#cap"
+        },
+        "west": {
+          "texture": "#cap"
+        },
+        "up": {
+          "texture": "#cap"
+        },
+        "down": {
+          "texture": "#cap"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -15,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -15,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        20,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.8,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
   }
 }

@@ -1,6 +1,224 @@
 {
-  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "tuvachronicles:item/tuva_shawarma"
+    "shaw": "tuvachronicles:item/mat_shawarma",
+    "paper": "tuvachronicles:item/mat_parchment",
+    "particle": "tuvachronicles:item/mat_shawarma"
+  },
+  "elements": [
+    {
+      "name": "wrap_bottom",
+      "from": [
+        6.0,
+        1.5,
+        6.0
+      ],
+      "to": [
+        10.0,
+        5.5,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper"
+        },
+        "east": {
+          "texture": "#paper"
+        },
+        "south": {
+          "texture": "#paper"
+        },
+        "west": {
+          "texture": "#paper"
+        },
+        "up": {
+          "texture": "#paper"
+        },
+        "down": {
+          "texture": "#paper"
+        }
+      }
+    },
+    {
+      "name": "lavash_mid",
+      "from": [
+        5.5,
+        5.5,
+        5.5
+      ],
+      "to": [
+        10.5,
+        11.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaw"
+        },
+        "east": {
+          "texture": "#shaw"
+        },
+        "south": {
+          "texture": "#shaw"
+        },
+        "west": {
+          "texture": "#shaw"
+        },
+        "up": {
+          "texture": "#shaw"
+        },
+        "down": {
+          "texture": "#shaw"
+        }
+      }
+    },
+    {
+      "name": "top_filling",
+      "from": [
+        5.8,
+        11.2,
+        5.8
+      ],
+      "to": [
+        10.2,
+        13.0,
+        10.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#shaw"
+        },
+        "east": {
+          "texture": "#shaw"
+        },
+        "south": {
+          "texture": "#shaw"
+        },
+        "west": {
+          "texture": "#shaw"
+        },
+        "up": {
+          "texture": "#shaw"
+        },
+        "down": {
+          "texture": "#shaw"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -15,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -15,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        20,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.8,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
   }
 }

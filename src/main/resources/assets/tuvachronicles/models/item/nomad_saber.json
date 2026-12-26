@@ -1,6 +1,391 @@
 {
-  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "tuvachronicles:item/nomad_saber"
+    "blade": "tuvachronicles:item/mat_steel",
+    "gold": "tuvachronicles:item/mat_gold",
+    "grip": "tuvachronicles:item/mat_leather",
+    "particle": "tuvachronicles:item/mat_steel"
+  },
+  "elements": [
+    {
+      "name": "pommel",
+      "from": [
+        7.2,
+        0.5,
+        7.2
+      ],
+      "to": [
+        8.8,
+        2.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "hilt",
+      "from": [
+        7.4,
+        2.0,
+        7.4
+      ],
+      "to": [
+        8.6,
+        6.2,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#grip"
+        },
+        "east": {
+          "texture": "#grip"
+        },
+        "south": {
+          "texture": "#grip"
+        },
+        "west": {
+          "texture": "#grip"
+        },
+        "up": {
+          "texture": "#grip"
+        },
+        "down": {
+          "texture": "#grip"
+        }
+      }
+    },
+    {
+      "name": "crossguard",
+      "from": [
+        7.1,
+        6.2,
+        5.2
+      ],
+      "to": [
+        8.9,
+        7.3,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "guard_horn",
+      "from": [
+        7.3,
+        5.5,
+        5.0
+      ],
+      "to": [
+        8.7,
+        7.8,
+        5.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "blade_base",
+      "from": [
+        7.65,
+        7.3,
+        7.1
+      ],
+      "to": [
+        8.35,
+        13.5,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade"
+        },
+        "east": {
+          "texture": "#blade"
+        },
+        "south": {
+          "texture": "#blade"
+        },
+        "west": {
+          "texture": "#blade"
+        },
+        "up": {
+          "texture": "#blade"
+        },
+        "down": {
+          "texture": "#blade"
+        }
+      }
+    },
+    {
+      "name": "blade_mid",
+      "from": [
+        7.68,
+        13.3,
+        6.6
+      ],
+      "to": [
+        8.32,
+        19.2,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade"
+        },
+        "east": {
+          "texture": "#blade"
+        },
+        "south": {
+          "texture": "#blade"
+        },
+        "west": {
+          "texture": "#blade"
+        },
+        "up": {
+          "texture": "#blade"
+        },
+        "down": {
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "angle": 0,
+        "axis": "x",
+        "origin": [
+          8,
+          13.3,
+          7.5
+        ]
+      }
+    },
+    {
+      "name": "blade_curve",
+      "from": [
+        7.72,
+        18.8,
+        5.8
+      ],
+      "to": [
+        8.28,
+        24.0,
+        7.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade"
+        },
+        "east": {
+          "texture": "#blade"
+        },
+        "south": {
+          "texture": "#blade"
+        },
+        "west": {
+          "texture": "#blade"
+        },
+        "up": {
+          "texture": "#blade"
+        },
+        "down": {
+          "texture": "#blade"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          18.8,
+          6.6
+        ]
+      }
+    },
+    {
+      "name": "blade_fuller",
+      "from": [
+        7.55,
+        8.0,
+        7.7
+      ],
+      "to": [
+        8.45,
+        16.5,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.88,
+        0.88,
+        0.88
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.88,
+        0.88,
+        0.88
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -12,
+        -10,
+        4
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -12,
+        -10,
+        4
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "translation": [
+        -1.5,
+        -1.5,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
   }
 }

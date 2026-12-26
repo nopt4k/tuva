@@ -1,0 +1,94 @@
+{
+  "music.diska_shake": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_diska_shake",
+        "stream": true
+      }
+    ]
+  },
+  "music.chureem_typ_aar": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_chureem_typ_aar",
+        "stream": true
+      }
+    ]
+  },
+  "music.khoomei_beat": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_khoomei_beat",
+        "stream": true
+      }
+    ]
+  },
+  "music.kyzyl_drift": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_kyzyl_drift",
+        "stream": true
+      }
+    ]
+  },
+  "music.dog_anthem": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_dog_anthem",
+        "stream": true
+      }
+    ]
+  },
+  "music.shanghai_rave": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:track_shanghai_rave",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_steppe": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:battle_steppe",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_front": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:battle_front",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_gods_titan": {
+    "sounds": [
+      {
+        "name": "tuvachronicles:battle_gods_titan",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.shaman_drum": {
+    "sounds": [
+      "tuvachronicles:sfx_shaman_drum"
+    ]
+  },
+  "sfx.khoomei_chant": {
+    "sounds": [
+      "tuvachronicles:sfx_khoomei_chant"
+    ]
+  },
+  "sfx.ritual_bell": {
+    "sounds": [
+      "tuvachronicles:sfx_ritual_bell"
+    ]
+  },
+  "sfx.dog_purr_happy": {
+    "sounds": [
+      "tuvachronicles:sfx_dog_purr_happy"
+    ]
+  }
+}

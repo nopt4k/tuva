@@ -1,6 +1,351 @@
 {
-  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "tuvachronicles:item/thunder_shard"
+    "crys": "tuvachronicles:item/mat_amethyst",
+    "cyan": "tuvachronicles:item/mat_neon_cyan",
+    "base": "tuvachronicles:item/mat_stone_dark",
+    "particle": "tuvachronicles:item/mat_amethyst"
+  },
+  "elements": [
+    {
+      "name": "rock_base",
+      "from": [
+        5.0,
+        1.5,
+        5.0
+      ],
+      "to": [
+        11.0,
+        3.8,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "name": "spire_main",
+      "from": [
+        6.6,
+        3.2,
+        6.6
+      ],
+      "to": [
+        9.4,
+        14.5,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      }
+    },
+    {
+      "name": "spire_core",
+      "from": [
+        7.2,
+        4.5,
+        7.2
+      ],
+      "to": [
+        8.8,
+        15.2,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cyan"
+        },
+        "east": {
+          "texture": "#cyan"
+        },
+        "south": {
+          "texture": "#cyan"
+        },
+        "west": {
+          "texture": "#cyan"
+        },
+        "up": {
+          "texture": "#cyan"
+        },
+        "down": {
+          "texture": "#cyan"
+        }
+      }
+    },
+    {
+      "name": "spire_left",
+      "from": [
+        4.2,
+        3.0,
+        6.8
+      ],
+      "to": [
+        6.4,
+        10.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          5.5,
+          3.5,
+          8.0
+        ]
+      }
+    },
+    {
+      "name": "spire_right",
+      "from": [
+        9.6,
+        3.0,
+        6.8
+      ],
+      "to": [
+        11.8,
+        11.2,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          10.5,
+          3.5,
+          8.0
+        ]
+      }
+    },
+    {
+      "name": "spire_front",
+      "from": [
+        6.8,
+        3.0,
+        4.2
+      ],
+      "to": [
+        9.0,
+        9.6,
+        6.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crys"
+        },
+        "east": {
+          "texture": "#crys"
+        },
+        "south": {
+          "texture": "#crys"
+        },
+        "west": {
+          "texture": "#crys"
+        },
+        "up": {
+          "texture": "#crys"
+        },
+        "down": {
+          "texture": "#crys"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          3.5,
+          5.5
+        ]
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        10,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        10,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        -20,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.5,
+        0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        -20,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.5,
+        0.5
+      ],
+      "scale": [
+        0.78,
+        0.78,
+        0.78
+      ]
+    },
+    "gui": {
+      "rotation": [
+        24,
+        42,
+        0
+      ],
+      "translation": [
+        0,
+        0.6,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    }
   }
 }

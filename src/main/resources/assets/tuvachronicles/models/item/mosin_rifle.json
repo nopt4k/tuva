@@ -1,21 +1,55 @@
 {
   "textures": {
-    "metal": "tuvachronicles:item/gun_metal_dark",
-    "wood": "tuvachronicles:item/gun_wood",
-    "particle": "tuvachronicles:item/gun_wood"
+    "metal": "tuvachronicles:item/mat_gunmetal",
+    "steel": "tuvachronicles:item/mat_steel",
+    "wood": "tuvachronicles:item/mat_walnut",
+    "particle": "tuvachronicles:item/mat_gunmetal"
   },
   "elements": [
+    {
+      "name": "buttplate",
+      "from": [
+        7.15,
+        4.9,
+        15.6
+      ],
+      "to": [
+        8.85,
+        8.3,
+        16.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
     {
       "name": "buttstock",
       "from": [
         7.2,
-        5.2,
-        12.0
+        5.0,
+        11.8
       ],
       "to": [
         8.8,
         8.2,
-        16.0
+        15.7
       ],
       "faces": {
         "north": {
@@ -39,16 +73,16 @@
       }
     },
     {
-      "name": "grip_stock",
+      "name": "wrist_stock",
       "from": [
         7.3,
         6.2,
-        8.0
+        8.4
       ],
       "to": [
         8.7,
-        8.1,
-        12.2
+        8.0,
+        12.0
       ],
       "faces": {
         "north": {
@@ -72,16 +106,16 @@
       }
     },
     {
-      "name": "handguard",
+      "name": "fore_stock",
       "from": [
         7.35,
-        6.8,
-        1.5
+        6.6,
+        0.5
       ],
       "to": [
         8.65,
-        8.1,
-        8.0
+        8.0,
+        8.6
       ],
       "faces": {
         "north": {
@@ -101,6 +135,105 @@
         },
         "down": {
           "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "handguard_top",
+      "from": [
+        7.45,
+        7.9,
+        1.0
+      ],
+      "to": [
+        8.55,
+        8.55,
+        6.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "mag_box",
+      "from": [
+        7.45,
+        5.7,
+        6.6
+      ],
+      "to": [
+        8.55,
+        6.8,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "name": "trigger_guard",
+      "from": [
+        7.6,
+        5.6,
+        9.1
+      ],
+      "to": [
+        8.4,
+        6.7,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
         }
       }
     },
@@ -109,12 +242,12 @@
       "from": [
         7.3,
         7.6,
-        6.5
+        6.0
       ],
       "to": [
         8.7,
-        8.8,
-        10.5
+        8.9,
+        10.4
       ],
       "faces": {
         "north": {
@@ -138,49 +271,148 @@
       }
     },
     {
-      "name": "bolt",
+      "name": "bolt_body",
       "from": [
-        8.7,
-        7.8,
-        8.3
-      ],
-      "to": [
-        9.6,
+        7.6,
         8.3,
-        8.8
+        8.2
+      ],
+      "to": [
+        8.4,
+        9.1,
+        10.3
       ],
       "faces": {
         "north": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#steel"
         }
       }
     },
     {
-      "name": "barrel",
+      "name": "bolt_handle",
       "from": [
-        7.55,
-        7.8,
-        -5.0
+        8.6,
+        7.9,
+        8.4
       ],
       "to": [
-        8.45,
+        9.8,
+        8.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "barrel_band_1",
+      "from": [
+        7.3,
+        6.55,
+        4.4
+      ],
+      "to": [
+        8.7,
         8.65,
-        6.5
+        5.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "barrel_band_2",
+      "from": [
+        7.3,
+        6.65,
+        0.8
+      ],
+      "to": [
+        8.7,
+        8.65,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "barrel_long",
+      "from": [
+        7.58,
+        7.85,
+        -6.5
+      ],
+      "to": [
+        8.42,
+        8.65,
+        6.2
       ],
       "faces": {
         "north": {
@@ -206,33 +438,33 @@
     {
       "name": "front_sight",
       "from": [
-        7.85,
+        7.8,
         8.65,
-        -4.6
+        -6.1
       ],
       "to": [
-        8.15,
-        9.2,
-        -4.1
+        8.2,
+        9.4,
+        -5.5
       ],
       "faces": {
         "north": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "east": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "south": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "west": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#steel"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#steel"
         }
       }
     }
@@ -246,13 +478,13 @@
       ],
       "translation": [
         0,
-        1.2,
-        -2.5
+        1.5,
+        -2.0
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.95
+        0.88,
+        0.88,
+        0.92
       ]
     },
     "thirdperson_lefthand": {
@@ -263,76 +495,93 @@
       ],
       "translation": [
         0,
-        1.2,
-        -2.5
+        1.5,
+        -2.0
       ],
       "scale": [
-        0.9,
-        0.9,
-        0.95
+        0.88,
+        0.88,
+        0.92
       ]
     },
     "firstperson_righthand": {
       "rotation": [
-        3,
+        4,
         -5,
         0
       ],
       "translation": [
         -1.2,
-        3.2,
-        -3.0
+        3.4,
+        -2.2
       ],
       "scale": [
         0.95,
         0.95,
-        1.0
+        0.95
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
-        3,
+        4,
         -5,
         0
       ],
       "translation": [
         -1.2,
-        3.2,
-        -3.0
+        3.4,
+        -2.2
       ],
       "scale": [
         0.95,
         0.95,
-        1.0
+        0.95
       ]
     },
     "gui": {
       "rotation": [
-        20,
+        22,
         135,
         0
       ],
       "translation": [
-        -1.0,
+        -0.5,
         0.5,
         0
       ],
       "scale": [
-        0.85,
-        0.85,
-        0.85
+        0.92,
+        0.92,
+        0.92
       ]
     },
     "ground": {
       "translation": [
         0,
-        2,
+        2.5,
         0
       ],
       "scale": [
         0.65,
         0.65,
         0.65
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
       ]
     }
   }
