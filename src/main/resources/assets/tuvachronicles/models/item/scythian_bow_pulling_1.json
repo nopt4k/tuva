@@ -1,0 +1,6 @@
+{
+  "parent": "tuvachronicles:item/scythian_bow",
+  "textures": {
+    "layer0": "tuvachronicles:item/scythian_bow_pulling_1"
+  }
+}

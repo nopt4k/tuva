@@ -1,0 +1,23 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0.1,
+  "effects": {
+    "sky_color": 14248743,
+    "fog_color": 15116341,
+    "water_color": 10378522,
+    "water_fog_color": 9325834,
+    "grass_color": 13938487,
+    "foliage_color": 13081386,
+    "particle": {
+      "options": {
+        "type": "minecraft:end_rod"
+      },
+      "probability": 0.01
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

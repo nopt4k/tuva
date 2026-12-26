@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "tuvachronicles",
+  "version": "${version}",
+  "name": "Tuva Time Chronicles",
+  "description": "Кооперативный сюжетный мод на 3 игроков: путешествие через 8 эпох истории и будущего Тувы — от кургана Аржаан до Империи Разумных Псов, Шанхая-2099 и Разлома Грома!",
+  "authors": [
+    "Tuva Time Chronicles Team"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/tuvachronicles/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.tuvachronicles.TuvaChroniclesMod"
+    ],
+    "client": [
+      "com.tuvachronicles.client.TuvaChroniclesClient"
+    ]
+  },
+  "mixins": [
+    "tuvachronicles.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "tuvachronicles:tuva_era_fx",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "CyberBloom",
+          "values": [
+            0.85
+          ]
+        },
+        {
+          "name": "GlitchIntensity",
+          "values": [
+            0.35
+          ]
+        },
+        {
+          "name": "TintColor",
+          "values": [
+            0.85,
+            0.72,
+            1.15
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

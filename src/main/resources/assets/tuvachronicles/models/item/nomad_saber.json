@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "tuvachronicles:item/nomad_saber"
+  }
+}

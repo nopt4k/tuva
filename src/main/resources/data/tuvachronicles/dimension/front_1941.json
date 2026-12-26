@@ -1,0 +1,30 @@
+{
+  "type": "tuvachronicles:front_1941_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tuvachronicles:front_1941_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 58
+        },
+        {
+          "block": "minecraft:dirt",
+          "height": 4
+        },
+        {
+          "block": "minecraft:coarse_dirt",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

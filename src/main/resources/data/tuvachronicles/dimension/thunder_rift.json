@@ -1,0 +1,30 @@
+{
+  "type": "tuvachronicles:thunder_rift_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tuvachronicles:thunder_rift_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:obsidian",
+          "height": 5
+        },
+        {
+          "block": "minecraft:basalt",
+          "height": 54
+        },
+        {
+          "block": "minecraft:blackstone",
+          "height": 4
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}
