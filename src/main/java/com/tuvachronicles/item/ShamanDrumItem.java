@@ -62,7 +62,7 @@ public class ShamanDrumItem extends Item {
             BlockPos pPos = sp.getBlockPos();
             for (BlockPos check : BlockPos.iterate(pPos.add(-5, -2, -5), pPos.add(5, 3, 5))) {
                 var bs = sw.getBlockState(check);
-                if (bs.isOf(Blocks.SOUL_CAMPFIRE) || bs.isOf(Blocks.CAMPFIRE)) {
+                if (bs.isOf(Blocks.SOUL_CAMPFIRE) || bs.isOf(Blocks.CAMPFIRE) || bs.isOf(Blocks.BEACON) || bs.isOf(Blocks.END_ROD) || bs.isOf(Blocks.CAULDRON)) {
                     nearAltar = true;
                     break;
                 }

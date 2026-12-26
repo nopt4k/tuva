@@ -1,7 +1,9 @@
 package com.tuvachronicles.item;
 
 import com.tuvachronicles.entity.BipedalDogEntity;
+import com.tuvachronicles.campaign.CampaignManager;
 import com.tuvachronicles.sound.ModSounds;
+import com.tuvachronicles.world.TuvaEra;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -47,6 +49,11 @@ public class BearPawItem extends Item {
 
                 MinecraftServer server = user.getServer();
                 int v = dog.getVariant();
+                TuvaEra curEra = TuvaEra.fromWorld(sw);
+                if (user instanceof ServerPlayerEntity sp && (curEra == TuvaEra.MODERN_KYZYL || curEra == TuvaEra.DOG_EMPIRE)) {
+                    CampaignManager.unlockCafeForEra(server, sp, curEra, "Погладил пса Медвежьей лапой");
+                    CampaignManager.completeSideQuestSlot(server, sp, curEra, 2, "Погладил разумного пса Медвежьей лапой");
+                }
                 if (v == BipedalDogEntity.VAR_FRIENDLY_TUVA) {
                     user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 240, 1));
                     user.addStatusEffect(new StatusEffectInstance(StatusEffects.LUCK, 600, 0));

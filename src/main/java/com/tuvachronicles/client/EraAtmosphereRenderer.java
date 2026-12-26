@@ -84,7 +84,7 @@ public class EraAtmosphereRenderer {
     private static void renderQuestHud(DrawContext ctx, TextRenderer tr, TuvaEra era) {
         int x = 8;
         int y = 8;
-        int boxW = 225;
+        int boxW = 265;
         int boxH = 54;
 
         // Sleek dark translucent card + accent border
@@ -105,7 +105,7 @@ public class EraAtmosphereRenderer {
         ctx.drawTextWithShadow(tr, waveText, x + 8, y + 20, 0xFFE0E0E0);
 
         String sideText = "Доп. квест: " + ClientAtmosphereState.sideDone + "/" + ClientAtmosphereState.sideTarget
-                + (ClientAtmosphereState.sideDone >= ClientAtmosphereState.sideTarget ? " §a(Готово!)" : " §7(ищите сундуки)");
+                + (ClientAtmosphereState.sideDone >= ClientAtmosphereState.sideTarget ? " §a(Готово!)" : " §7(реликвия, ритуал, поручение)");
         ctx.drawTextWithShadow(tr, sideText, x + 8, y + 36, 0xFF81D4FA);
     }
 }

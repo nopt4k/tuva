@@ -1,6 +1,8 @@
 package com.tuvachronicles.item;
 
+import com.tuvachronicles.campaign.CampaignManager;
 import com.tuvachronicles.sound.ModSounds;
+import com.tuvachronicles.world.TuvaEra;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -58,6 +60,9 @@ public class KhoomeiTalismanItem extends Item {
             // Heal & speed up all 3 teammates!
             MinecraftServer server = sp.getServer();
             if (server != null) {
+                if (TuvaEra.fromWorld(sw) == TuvaEra.MONGOL) {
+                    CampaignManager.completeSideQuestSlot(server, sp, TuvaEra.MONGOL, 2, "Исполнил Горловое пение Хөөмей");
+                }
                 for (ServerPlayerEntity teammate : server.getPlayerManager().getPlayerList()) {
                     teammate.heal(6.0f);
                     teammate.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 220, 1));

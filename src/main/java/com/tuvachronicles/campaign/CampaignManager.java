@@ -3,16 +3,13 @@ package com.tuvachronicles.campaign;
 import com.tuvachronicles.dialogue.DialogueManager;
 import com.tuvachronicles.entity.BipedalDogEntity;
 import com.tuvachronicles.entity.BuddhistDeityEntity;
-import com.tuvachronicles.entity.StoryNpcEntity;
-import com.tuvachronicles.item.TuvaMusicPlayerItem;
-import com.tuvachronicles.sound.ModSounds;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.sound.SoundEvent;
 import com.tuvachronicles.entity.HistoricalFighterEntity;
 import com.tuvachronicles.entity.ModEntities;
+import com.tuvachronicles.entity.StoryNpcEntity;
 import com.tuvachronicles.item.ModItems;
+import com.tuvachronicles.item.TuvaMusicPlayerItem;
 import com.tuvachronicles.network.ModNetworking;
+import com.tuvachronicles.sound.ModSounds;
 import com.tuvachronicles.world.TuvaEra;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -21,8 +18,19 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.entity.passive.TraderLlamaEntity;
+import net.minecraft.entity.passive.WanderingTraderEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -31,6 +39,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -38,6 +47,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -54,11 +65,14 @@ public class CampaignManager {
     private static int thunderCooldown = 90;
     private static boolean deitiesSummonedThisFight = false;
     private static final Random RNG = new Random();
+    private static final Map<UUID, Vec3d> lastHorsePos = new HashMap<>();
+    private static final Map<UUID, Double> horseDistance = new HashMap<>();
 
     // =========================================================================
     // PLAYER LIFECYCLE & CO-OP SYNC
     // =========================================================================
     public static void onPlayerJoin(MinecraftServer server, ServerPlayerEntity player) {
+        disableAnnoyingSpawns(server);
         CampaignState state = CampaignState.get(server);
         if (!state.starterHouseBuilt) {
             setupStarterHouse(server, player);
@@ -69,8 +83,16 @@ public class CampaignManager {
                 state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
 
         if (state.currentEraIndex == 0) {
-            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы] §fДобро пожаловать! Осмотрите стартовый дом — в сундуке лежат §bЧасы Времени§f!"), false);
-            player.sendMessage(Text.literal("§7Команды: /tuva start • /tuva status • /tuva era <1-8> • /tuva drinks"), false);
+            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v5.0] §fДобро пожаловать в родную деревню! Осмотрите уютный дом, познакомьтесь с соседями, а когда будете готовы — берите §bЧасы Времени §fв сундуке!"), false);
+            player.sendMessage(Text.literal("§7Команды: /tuva start • /tuva status • /tuva era <1-8> • /tuva player • /tuva ritual"), false);
+        }
+    }
+
+    private static void disableAnnoyingSpawns(MinecraftServer server) {
+        if (server == null) return;
+        for (ServerWorld w : server.getWorlds()) {
+            w.getGameRules().get(GameRules.DO_TRADER_SPAWNING).set(false, server);
+            w.getGameRules().get(GameRules.DO_PATROL_SPAWNING).set(false, server);
         }
     }
 
@@ -82,13 +104,14 @@ public class CampaignManager {
             ServerWorld target = server.getWorld(era.dimensionKey);
             if (target != null) {
                 player.teleport(target, 0.5, 65.0, -4.5, 0f, 0f);
-                player.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 1));
-                player.sendMessage(Text.literal("§b[Кооператив] §fВы возвращены к команде в эпоху: §e" + era.title), false);
+                player.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 1));
+                player.sendMessage(Text.literal("§b[Кооператив] §fВы возвращены в поселение эпохи: §e" + era.title), false);
             }
         }
     }
 
     public static void setupStarterHouse(MinecraftServer server, ServerPlayerEntity anchorPlayer) {
+        disableAnnoyingSpawns(server);
         ServerWorld overworld = server.getOverworld();
         CampaignState state = CampaignState.get(server);
         BlockPos spawn = overworld.getSpawnPos();
@@ -100,10 +123,10 @@ public class CampaignManager {
         state.markDirty();
 
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            p.teleport(overworld, home.getX() + 0.5, home.getY() + 1.0, home.getZ() + 1.5, 180f, 0f);
+            p.teleport(overworld, home.getX() + 0.5, home.getY() + 0.2, home.getZ() + 0.5, 180f, 0f);
         }
         server.getPlayerManager().broadcast(
-                Text.literal("§6§l[СТАРТ] §fВы оказались в своём доме. В сундуке впереди тикают странные §bЧасы Времени§f..."),
+                Text.literal("§6§l[СТАРТ] §fВы проснулись в уютном доме тувинской деревни. В сундуке лежат §bЧасы Времени §fи §dПлеер «Кызыл-Бит»§f — а на улице вас ждут соседи и загон с животными!"),
                 false
         );
     }
@@ -122,10 +145,14 @@ public class CampaignManager {
         }
 
         if (!state.eraCompleted) {
-            activator.sendMessage(Text.literal("§c⏳ Часы ещё не заряжены для прыжка!").formatted(Formatting.RED), false);
-            activator.sendMessage(Text.literal("§eОсновной квест: §f" + current.mainObjective), false);
-            activator.sendMessage(Text.literal("§bПрогресс волн: §f" + state.currentWave + "/" + current.totalWaves
-                    + " • §aДоп. квест: §f" + state.sideQuestProgress[current.index] + "/3"), false);
+            activator.sendMessage(Text.literal("§c⏳ Часы ещё не заряжены для прыжка в следующую эпоху!").formatted(Formatting.RED), false);
+            if (!state.battleStarted) {
+                activator.sendMessage(Text.literal("§eПодсказка: §fОсмотрите поселение, возьмите оружие и подойдите к §cВоенному/Командиру§f, чтобы начать оборону!"), false);
+            } else {
+                activator.sendMessage(Text.literal("§eОсновной квест: §f" + current.mainObjective), false);
+            }
+            activator.sendMessage(Text.literal("§bВолны: §f" + state.currentWave + "/" + current.totalWaves
+                    + " • §aДоп. квесты: §f" + state.sideQuestProgress[current.index] + "/3"), false);
             return;
         }
 
@@ -137,6 +164,7 @@ public class CampaignManager {
     }
 
     public static void jumpAllPlayersToEra(MinecraftServer server, TuvaEra targetEra) {
+        disableAnnoyingSpawns(server);
         CampaignState state = CampaignState.get(server);
         clearActiveCombat(server);
         deitiesSummonedThisFight = false;
@@ -153,7 +181,7 @@ public class CampaignManager {
             return;
         }
 
-        // Build the era's landmark & relic chests once!
+        // Build full Tuvan landscape, settlement, animal pen & unique ritual shrine once!
         if (!state.builtArenas.contains(targetEra.index)) {
             ArenaBuilder.buildEraArena(targetWorld, targetEra);
             state.builtArenas.add(targetEra.index);
@@ -161,105 +189,98 @@ public class CampaignManager {
 
         state.currentEraIndex = targetEra.index;
         state.currentWave = 0;
+        state.battleStarted = false; // PLAYERS EXPLORE PEACEFULLY FIRST!
         state.eraCompleted = false;
         state.shanghaiEnteredBuilding = false;
         state.markDirty();
 
-        // Weather setup
         if (targetEra == TuvaEra.FRONT_1941 || targetEra == TuvaEra.THUNDER_RIFT) {
             targetWorld.setWeather(0, 120000, true, true);
         } else {
             targetWorld.setWeather(120000, 0, false, false);
         }
 
-        // Synchronized teleport for ALL players (3-player co-op formation!)
         List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList();
         for (int i = 0; i < players.size(); i++) {
             ServerPlayerEntity p = players.get(i);
             double offsetX = (i - (players.size() - 1) / 2.0) * 2.0;
             p.teleport(targetWorld, offsetX + 0.5, 65.0, -4.5, 0f, 0f);
             p.setHealth(p.getMaxHealth());
-            grantEraGear(p, targetEra);
             sendTitle(p, targetEra.title, targetEra.subtitle);
         }
 
-        // Time-jump VFX + Sound + Shake
         ModNetworking.sendFxToAll(server, ModNetworking.FX_TIME_JUMP, 1.0f, 32);
-        ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.2f, 22);
+        ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.0f, 20);
         targetWorld.playSound(null, 0, 65, -4, SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.MASTER, 1.0f, 1.15f);
 
         announceEraIntro(server, targetEra);
-
-        // Shanghai-2099 waits until players walk INSIDE the Mega-Building!
-        if (targetEra == TuvaEra.SHANGHAI_2099) {
-            nextWaveDelay = 0;
-        } else if (targetEra == TuvaEra.MODERN_KYZYL) {
-            nextWaveDelay = 240; // 12 seconds of chill in Kyzyl to shop Minusinsk drinks & talk to dogs!
-        } else {
-            nextWaveDelay = 100; // 5 seconds prep before Wave 1!
-        }
-
+        nextWaveDelay = 0; // Do NOT auto-start waves — wait for players to talk to the Commander!
         syncHud(server, state, targetEra);
     }
 
-    private static void grantEraGear(ServerPlayerEntity p, TuvaEra era) {
-        switch (era) {
-            case BELOTSARSK_1914 -> {
-                if (!hasItem(p, ModItems.REVOLVER_1914)) p.giveItemStack(new ItemStack(ModItems.REVOLVER_1914));
-            }
-            case FRONT_1941 -> {
-                if (!hasItem(p, ModItems.MOSIN_RIFLE)) p.giveItemStack(new ItemStack(ModItems.MOSIN_RIFLE));
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_KVASS, 2));
-            }
-            case MODERN_KYZYL -> {
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 2));
-            }
-            case SHANGHAI_2099 -> {
-                if (!hasItem(p, ModItems.SHANGHAI_PLASMA_CARBINE)) p.giveItemStack(new ItemStack(ModItems.SHANGHAI_PLASMA_CARBINE));
-                p.giveItemStack(new ItemStack(ModItems.SAYANSKY_ENERGY, 2));
-            }
-            case THUNDER_RIFT -> {
-                p.giveItemStack(new ItemStack(ModItems.SAYANSKY_ENERGY, 3));
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_BAIKAL, 3));
-            }
-            default -> {}
+    /**
+     * Triggered when players talk to the era's Military Commander and click "Start Defense"!
+     */
+    public static void startEraBattle(MinecraftServer server, ServerPlayerEntity starter) {
+        if (server == null) return;
+        CampaignState state = CampaignState.get(server);
+        TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
+        if (era == TuvaEra.HOME) return;
+        if (state.eraCompleted) {
+            starter.sendMessage(Text.literal("§aЭта эпоха уже защищена! Нажмите ПКМ на Часы Времени."), false);
+            return;
         }
-    }
+        if (state.battleStarted) {
+            starter.sendMessage(Text.literal("§eОборона поселения уже идёт!"), true);
+            return;
+        }
 
-    private static boolean hasItem(ServerPlayerEntity p, net.minecraft.item.Item item) {
-        return p.getInventory().count(item) > 0;
+        state.battleStarted = true;
+        if (era == TuvaEra.SHANGHAI_2099) state.shanghaiEnteredBuilding = true;
+        state.markDirty();
+
+        ServerWorld world = server.getWorld(era.dimensionKey);
+        if (world != null) {
+            world.playSound(null, starter.getX(), starter.getY(), starter.getZ(),
+                    SoundEvents.BLOCK_BELL_USE, SoundCategory.MASTER, 2.0f, 0.85f);
+        }
+
+        server.getPlayerManager().broadcast(Text.literal("§c§l🔔 ТРЕВОГА! §f" + starter.getName().getString()
+                + " поднял оборону поселения! Враги приближаются с дороги через 4 секунды..."), false);
+        nextWaveDelay = 80; // 4 seconds to take positions!
+        syncHud(server, state, era);
     }
 
     private static void announceEraIntro(MinecraftServer server, TuvaEra era) {
-        server.getPlayerManager().broadcast(Text.literal("§8§m----------------------------------------"), false);
+        server.getPlayerManager().broadcast(Text.literal("§8§m--------------------------------------------"), false);
         server.getPlayerManager().broadcast(Text.literal("§6§l" + era.title), false);
-        server.getPlayerManager().broadcast(Text.literal("§eОсновная цель: §f" + era.mainObjective), false);
-        server.getPlayerManager().broadcast(Text.literal("§bДоп. квест: §f" + era.sideObjective + " (ПКМ по найденному предмету)"), false);
-        switch (era) {
-            case MODERN_KYZYL -> server.getPlayerManager().broadcast(
-                    Text.literal("§a[Подсказка] §fСлева у площади стоит ларёк §e«Напитки из Минусинска»§f! А с разумными псами можно поговорить (ПКМ)!"), false);
-            case DOG_EMPIRE -> server.getPlayerManager().broadcast(
-                    Text.literal("§6[СРОЧНАЯ СВОДКА] §fИстория пошла по другому пути: разумные псы Тывы захватили всю планету! Кызыл — столица Земли!"), false);
-            case SHANGHAI_2099 -> server.getPlayerManager().broadcast(
-                    Text.literal("§d§l[ШАНХАЙ — 2099] §fПеред вами возвышается гигантское неоновое мега-здание. §eВойдите внутрь, чтобы исследовать его!"), false);
-            case THUNDER_RIFT -> server.getPlayerManager().broadcast(
-                    Text.literal("§4§l[РАЗЛОМ ГРОМА] §fНебо раскололось! Гигантская двуногая собака-титан сейчас обрушит землю!"), false);
-            default -> {}
-        }
-        server.getPlayerManager().broadcast(Text.literal("§8§m----------------------------------------"), false);
+        server.getPlayerManager().broadcast(Text.literal("§a🌿 Мирное время: §fОсмотрите поселение, природу, загон с животными и поговорите с жителями!"), false);
+        server.getPlayerManager().broadcast(Text.literal("§e⚔ Когда будете готовы: §fВозьмите оружие этой эпохи и начните оборону у §cВоенного/Командира§f!"), false);
+        server.getPlayerManager().broadcast(Text.literal("§b📜 3 Доп. квеста: §f" + era.sideObjective), false);
+        server.getPlayerManager().broadcast(Text.literal("§d🥁 Уникальный ритуал: §f" + era.ritualName), false);
+        server.getPlayerManager().broadcast(Text.literal("§8§m--------------------------------------------"), false);
     }
 
     // =========================================================================
-    // SERVER TICK: WAVES, SHANGHAI ENTRY, MORTARS, THUNDER & BOSSBAR
+    // SERVER TICK: CLEAN STRANNIKS, ANTI-STUCK, GRADUAL WAVES, HAZARDS & BOSSBAR
     // =========================================================================
     public static void onServerTick(MinecraftServer server) {
         tickCounter++;
         CampaignState state = CampaignState.get(server);
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
-        if (era == TuvaEra.HOME) return;
+        if (tickCounter % 10 == 0) trackHorsebackRidingQuest(server, state);
+        if (era == TuvaEra.HOME) {
+            if (tickCounter % 80 == 0) purgeStranniks(server.getOverworld());
+            return;
+        }
 
         ServerWorld world = server.getWorld(era.dimensionKey);
         if (world == null) return;
+
+        // 0. Automatically remove Wandering Traders ("Странники"), Trader Llamas & Endermen!
+        if (tickCounter % 40 == 0) {
+            purgeStranniks(world);
+        }
 
         // 1. Update BossBar HP
         if (bossBar != null && activeBossUuid != null) {
@@ -269,11 +290,12 @@ public class CampaignManager {
             }
         }
 
-        // 2. SHANGHAI-2099: Detect when any player steps INSIDE the Mega-Building (z >= 15)!
-        if (era == TuvaEra.SHANGHAI_2099 && !state.shanghaiEnteredBuilding && !state.eraCompleted) {
+        // 2. SHANGHAI-2099: Entering the Mega-Building ALSO triggers the assault if not started yet!
+        if (era == TuvaEra.SHANGHAI_2099 && !state.battleStarted && !state.eraCompleted) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getWorld() == world && p.getZ() >= 15.0) {
+                if (p.getWorld() == world && p.getZ() >= 19.0) {
                     state.shanghaiEnteredBuilding = true;
+                    state.battleStarted = true;
                     state.markDirty();
                     ModNetworking.sendFxToAll(server, ModNetworking.FX_CYBER_GLITCH, 1.0f, 45);
                     ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.0f, 20);
@@ -282,16 +304,17 @@ public class CampaignManager {
                             false
                     );
                     world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_WOLF_HOWL, SoundCategory.HOSTILE, 2.0f, 0.6f);
-                    nextWaveDelay = 25;
+                    nextWaveDelay = 30;
+                    syncHud(server, state, era);
                     break;
                 }
             }
         }
 
-        // 3. Era IV (1941): Timed Mortar Artillery Barrages!
-        if (era == TuvaEra.FRONT_1941 && !state.eraCompleted && state.currentWave > 0) {
+        // 3. Era IV (1941): Mortar Artillery ONLY while battle is active!
+        if (era == TuvaEra.FRONT_1941 && state.battleStarted && !state.eraCompleted && state.currentWave > 0) {
             if (--mortarCooldown <= 0) {
-                mortarCooldown = 130 + RNG.nextInt(80);
+                mortarCooldown = 140 + RNG.nextInt(80);
                 List<ServerPlayerEntity> inEra = world.getPlayers();
                 if (!inEra.isEmpty()) {
                     ServerPlayerEntity targetP = inEra.get(RNG.nextInt(inEra.size()));
@@ -305,36 +328,48 @@ public class CampaignManager {
             }
         }
 
-        // 4. Era VIII (Thunder Rift): Ambient lightning strikes!
+        // 4. Era VIII (Thunder Rift): Dramatic ambient storm lightning in the outer crater
         if (era == TuvaEra.THUNDER_RIFT && !state.eraCompleted) {
             if (--thunderCooldown <= 0) {
-                thunderCooldown = 70 + RNG.nextInt(70);
-                double lx = (RNG.nextDouble() - 0.5) * 38.0;
-                double lz = 12.0 + (RNG.nextDouble() - 0.5) * 38.0;
+                thunderCooldown = 85 + RNG.nextInt(70);
+                double lx = (RNG.nextDouble() - 0.5) * 34.0;
+                double lz = 26.0 + (RNG.nextDouble() - 0.5) * 24.0;
                 LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
                 if (bolt != null) {
                     bolt.refreshPositionAfterTeleport(lx, 64.0, lz);
                     bolt.setCosmetic(true);
                     world.spawnEntity(bolt);
                 }
-                ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.55f, 10);
+                if (state.battleStarted) {
+                    ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.45f, 10);
+                }
             }
         }
 
         // 5. Wave Spawn Timer
-        if (!state.eraCompleted && nextWaveDelay > 0) {
+        if (state.battleStarted && !state.eraCompleted && nextWaveDelay > 0) {
             nextWaveDelay--;
             if (nextWaveDelay == 0) {
                 spawnNextWave(server, world, state, era);
             }
         }
 
-        // 6. Safety cleanup if wave mobs somehow despawned
-        if (tickCounter % 40 == 0 && !state.eraCompleted && state.currentWave > 0 && nextWaveDelay == 0) {
-            activeWaveMobs.removeIf(uuid -> {
-                Entity e = world.getEntity(uuid);
-                return e == null || !e.isAlive();
-            });
+        // 6. Safety cleanup & ANTI-STUCK rescue so mobs NEVER get stuck inside stones/walls!
+        if (tickCounter % 40 == 0 && state.battleStarted && !state.eraCompleted && state.currentWave > 0 && nextWaveDelay == 0) {
+            Iterator<UUID> it = activeWaveMobs.iterator();
+            while (it.hasNext()) {
+                Entity e = world.getEntity(it.next());
+                if (e == null || !e.isAlive()) {
+                    it.remove();
+                    continue;
+                }
+                // Anti-stuck: if mob is inside solid blocks or wandered off behind mountains, move cleanly onto the open road!
+                if (e.isInsideWall() || e.getY() < 62.0 || Math.abs(e.getX()) > 36.0) {
+                    double safeZ = (era == TuvaEra.SHANGHAI_2099) ? 30.0 : 24.0;
+                    double safeY = findSafeSurfaceY(world, 0, (int) safeZ);
+                    e.refreshPositionAndAngles((RNG.nextDouble() - 0.5) * 6.0, safeY, safeZ, 180f, 0f);
+                }
+            }
             if (activeWaveMobs.isEmpty()) {
                 onWaveCleared(server, state, era);
             } else {
@@ -343,9 +378,29 @@ public class CampaignManager {
         }
     }
 
+    private static void purgeStranniks(ServerWorld world) {
+        if (world == null) return;
+        Box area = new Box(-96, 40, -96, 96, 140, 96);
+        for (Entity e : world.getEntitiesByClass(WanderingTraderEntity.class, area, Entity::isAlive)) e.discard();
+        for (Entity e : world.getEntitiesByClass(TraderLlamaEntity.class, area, Entity::isAlive)) e.discard();
+        for (Entity e : world.getEntitiesByClass(EndermanEntity.class, area, Entity::isAlive)) e.discard();
+    }
+
     // =========================================================================
-    // WAVE, MINI-BOSS & MAIN BOSS SPAWNER (SCALED FOR 3 PLAYERS!)
+    // STUCK-PROOF GRADUAL WAVE, MINI-BOSS & MAIN BOSS SPAWNER!
     // =========================================================================
+    private static double findSafeSurfaceY(ServerWorld world, int x, int z) {
+        for (int y = 64; y <= 78; y++) {
+            BlockPos p = new BlockPos(x, y, z);
+            if (!world.getBlockState(p.down()).isAir()
+                    && world.getBlockState(p).isAir()
+                    && world.getBlockState(p.up()).isAir()) {
+                return y + 0.1;
+            }
+        }
+        return 65.1;
+    }
+
     private static void spawnNextWave(MinecraftServer server, ServerWorld world, CampaignState state, TuvaEra era) {
         state.currentWave++;
         state.markDirty();
@@ -359,33 +414,36 @@ public class CampaignManager {
         boolean isBossWave = (wave >= era.totalWaves);
 
         int baseCount = 4 + wave * 2 + (playerScale - 1) * 2;
-        if (era == TuvaEra.THUNDER_RIFT && isBossWave) baseCount = 2; // Focus on Titan-Dog!
+        if (era == TuvaEra.THUNDER_RIFT && isBossWave) baseCount = 2;
 
         server.getPlayerManager().broadcast(
                 Text.literal("§e⚔ [ВОЛНА " + wave + "/" + era.totalWaves + "] §f"
-                        + (isBossWave ? "§c§lВЫХОДИТ ГЛАВНЫЙ БОСС ЭПОХИ!" : (isMiniBossWave ? "§6ПОЯВЛЯЕТСЯ МИНИ-БОСС!" : "Враги идут в атаку!"))),
+                        + (isBossWave ? "§c§lВЫХОДИТ ГЛАВНЫЙ БОСС ЭПОХИ!" : (isMiniBossWave ? "§6ПОЯВЛЯЕТСЯ МИНИ-БОСС!" : "Враги наступают на поселение по открытой дороге!"))),
                 false
         );
 
-        double centerZ = (era == TuvaEra.SHANGHAI_2099) ? 32.0 : 20.0;
+        // Open, guaranteed-clear approach corridor coordinates for EVERY era (ZERO stones or walls!)
+        double minZ = (era == TuvaEra.SHANGHAI_2099) ? 30.0 : (era == TuvaEra.THUNDER_RIFT ? 22.0 : 25.0);
+        double maxZ = (era == TuvaEra.SHANGHAI_2099) ? 46.0 : (era == TuvaEra.THUNDER_RIFT ? 36.0 : 39.0);
+        double spreadX = (era == TuvaEra.SHANGHAI_2099) ? 11.0 : 9.0;
 
         for (int i = 0; i < baseCount; i++) {
-            double ang = (Math.PI * 2.0 * i) / Math.max(1, baseCount);
-            double dist = 10.0 + RNG.nextDouble() * 8.0;
-            double sx = Math.cos(ang) * dist;
-            double sz = centerZ + Math.sin(ang) * dist;
+            double sx = ((i / (double) Math.max(1, baseCount - 1)) - 0.5) * 2.0 * spreadX + (RNG.nextDouble() - 0.5) * 2.0;
+            double sz = minZ + RNG.nextDouble() * (maxZ - minZ);
+            double sy = findSafeSurfaceY(world, (int) Math.round(sx), (int) Math.round(sz));
             LivingEntity mob = createEraMob(world, era, i % 2 == 0);
             if (mob != null) {
-                mob.refreshPositionAndAngles(sx, 65.0, sz, 180f, 0f);
+                mob.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
                 world.spawnEntity(mob);
                 activeWaveMobs.add(mob.getUuid());
             }
         }
 
+        double bossZ = (era == TuvaEra.SHANGHAI_2099) ? 42.0 : (era == TuvaEra.THUNDER_RIFT ? 30.0 : 35.0);
         if (isMiniBossWave) {
-            spawnBoss(server, world, era, false, playerScale, centerZ);
+            spawnBoss(server, world, era, false, playerScale, bossZ);
         } else if (isBossWave) {
-            spawnBoss(server, world, era, true, playerScale, centerZ);
+            spawnBoss(server, world, era, true, playerScale, bossZ);
         }
 
         syncHud(server, state, era);
@@ -462,7 +520,7 @@ public class CampaignManager {
     }
 
     private static void spawnBoss(MinecraftServer server, ServerWorld world, TuvaEra era,
-                                  boolean mainBoss, int playerScale, double centerZ) {
+                                  boolean mainBoss, int playerScale, double bossZ) {
         double hpMult = 1.0 + (playerScale - 1) * 0.45;
         LivingEntity bossEntity = null;
         String bossTitle = "";
@@ -524,9 +582,10 @@ public class CampaignManager {
         }
 
         if (bossEntity != null) {
+            double safeY = findSafeSurfaceY(world, 0, (int) Math.round(bossZ));
             bossEntity.setCustomName(Text.literal(bossTitle));
             bossEntity.setCustomNameVisible(true);
-            bossEntity.refreshPositionAndAngles(0.5, 65.0, centerZ + 8.0, 180f, 0f);
+            bossEntity.refreshPositionAndAngles(0.5, safeY, bossZ, 180f, 0f);
             world.spawnEntity(bossEntity);
             activeWaveMobs.add(bossEntity.getUuid());
             activeBossUuid = bossEntity.getUuid();
@@ -539,7 +598,7 @@ public class CampaignManager {
     }
 
     // =========================================================================
-    // COMBAT DEATH, SIDE QUESTS & TALKING DOGS
+    // COMBAT DEATH, 3 VARIED SIDE QUESTS & ENTITY INTERACTIONS
     // =========================================================================
     public static void onEntityDeath(LivingEntity entity, DamageSource source) {
         MinecraftServer server = entity.getServer();
@@ -547,9 +606,7 @@ public class CampaignManager {
         UUID id = entity.getUuid();
         if (!activeWaveMobs.remove(id)) return;
 
-        if (id.equals(activeBossUuid)) {
-            clearBossBar();
-        }
+        if (id.equals(activeBossUuid)) clearBossBar();
 
         CampaignState state = CampaignState.get(server);
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
@@ -564,58 +621,73 @@ public class CampaignManager {
         clearBossBar();
         if (state.currentWave < era.totalWaves) {
             server.getPlayerManager().broadcast(
-                    Text.literal("§a✔ Волна " + state.currentWave + " отбита! §7Следующая волна через 6 секунд... Выпейте Минусинских напитков!"),
+                    Text.literal("§a✔ Волна " + state.currentWave + " отбита! §7Следующая волна подойдёт через 8 секунд — успейте перевести дух и выпить чаю/напитков!"),
                     false
             );
-            nextWaveDelay = 120;
+            nextWaveDelay = 160; // Gradual 8-second breather!
         } else {
             state.eraCompleted = true;
             state.markDirty();
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 p.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0f, 1.0f);
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 2));
+                p.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 2));
                 if (era == TuvaEra.THUNDER_RIFT) {
-                    sendTitle(p, "§a§lТИТАН-ПЁС ПОВЕРЖЕН!", "§eНажмите ПКМ на Часы Времени, чтобы вернуться ДОМОЙ!");
+                    sendTitle(p, "§a§lУНИЧТОЖИТЕЛЬ ПОВЕРЖЕН!", "§eНажмите ПКМ на Часы Времени, чтобы вернуться ДОМОЙ!");
                 } else {
-                    sendTitle(p, "§a§lЭПОХА ПРОЙДЕНА!", "§bЧасы Времени заряжены! Нажмите ПКМ для прыжка дальше!");
+                    sendTitle(p, "§a§lПОСЕЛЕНИЕ СПАСЕНО!", "§bЧасы Времени заряжены! Доделайте квесты или прыгайте дальше!");
                 }
             }
             server.getPlayerManager().broadcast(
-                    Text.literal("§a§l★ ОСНОВНОЙ КВЕСТ ВЫПОЛНЕН! §fМожете доделать доп. квест или нажать ПКМ на §bЧасы Времени§f!"),
+                    Text.literal("§a§l★ ПОСЕЛЕНИЕ ЗАЩИЩЕНО! §fМожете спокойно доделать доп. квесты, провести ритуал или нажать ПКМ на §bЧасы Времени§f!"),
                     false
             );
         }
         syncHud(server, state, era);
     }
 
-    public static boolean submitSideQuestRelic(MinecraftServer server, ServerPlayerEntity player, TuvaEra era) {
-        if (server == null) return false;
+    /**
+     * Completes one of the 3 diverse side quests per era:
+     * slot 0 = Relic Found, slot 1 = Era's Unique Ritual, slot 2 = Live Villager/Animal/Dog Errand!
+     */
+    public static boolean completeSideQuestSlot(MinecraftServer server, ServerPlayerEntity player,
+                                                TuvaEra era, int slot, String label) {
+        if (server == null || era == TuvaEra.HOME) return false;
         CampaignState state = CampaignState.get(server);
         int idx = era.index;
-        if (state.sideQuestRewarded[idx]) {
-            player.sendMessage(Text.literal("§7Доп. квест этой эпохи уже полностью выполнен!"), true);
-            return false;
-        }
-        state.sideQuestProgress[idx]++;
-        int count = state.sideQuestProgress[idx];
+        boolean already = switch (slot) {
+            case 0 -> state.relicQuestDone[idx];
+            case 1 -> state.ritualQuestDone[idx];
+            default -> state.errandQuestDone[idx];
+        };
+        if (already) return false;
+
+        if (slot == 0) state.relicQuestDone[idx] = true;
+        else if (slot == 1) state.ritualQuestDone[idx] = true;
+        else state.errandQuestDone[idx] = true;
+
+        int total = (state.relicQuestDone[idx] ? 1 : 0)
+                + (state.ritualQuestDone[idx] ? 1 : 0)
+                + (state.errandQuestDone[idx] ? 1 : 0);
+        state.sideQuestProgress[idx] = total;
         state.markDirty();
 
         server.getPlayerManager().broadcast(
-                Text.literal("§b[Доп. квест] §f" + player.getName().getString() + " зачел реликвию (" + count + "/3)!"),
+                Text.literal("§b[Доп. квест " + total + "/3] §f" + player.getName().getString() + " выполнил: §e" + label + "!"),
                 false
         );
+        player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0f, 1.25f);
 
-        if (count >= 3) {
+        if (total >= 3 && !state.sideQuestRewarded[idx]) {
             state.sideQuestRewarded[idx] = true;
             state.markDirty();
             server.getPlayerManager().broadcast(
-                    Text.literal("§a§l★ ДОП. КВЕСТ ЭПОХИ ВЫПОЛНЕН! §eВся команда получает набор напитков из Минусинска!"),
+                    Text.literal("§a§l★ ВСЕ 3 ДОП. КВЕСТА ЭПОХИ ВЫПОЛНЕНЫ! §eВся команда получает награду эпохи и золотые яблоки!"),
                     false
             );
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_KVASS, 2));
-                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_TARKHUN, 2));
-                p.giveItemStack(new ItemStack(ModItems.SAYANSKY_ENERGY, 1));
+                p.giveItemStack(new ItemStack(Items.GOLDEN_APPLE, 2));
+                p.giveItemStack(new ItemStack(ModItems.TUVA_BOORZAK, 4));
+                p.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 2));
                 p.playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
             }
         }
@@ -623,12 +695,19 @@ public class CampaignManager {
         return true;
     }
 
+    public static boolean submitSideQuestRelic(MinecraftServer server, ServerPlayerEntity player, TuvaEra era) {
+        boolean ok = completeSideQuestSlot(server, player, era, 0, "Найдена реликвия эпохи");
+        if (!ok) {
+            player.sendMessage(Text.literal("§7Реликвия этой эпохи уже зачтена! Выполните Уникальный Ритуал и Поручение жителей."), true);
+        }
+        return ok;
+    }
+
     public static ActionResult onPlayerInteractEntity(PlayerEntity player, World world, Hand hand,
                                                       Entity entity, @Nullable EntityHitResult hitResult) {
         if (!world.isClient && hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp) {
-            // If holding Bear Paw on a dog, let BearPawItem pet the dog directly!
             if (sp.getStackInHand(hand).isOf(ModItems.BEAR_PAW) && entity instanceof BipedalDogEntity) {
-                return ActionResult.PASS;
+                return ActionResult.PASS; // BearPawItem handles petting + completes Era V/VI dog errand!
             }
             if (entity instanceof StoryNpcEntity npc) {
                 npc.triggerTalkAnimation();
@@ -643,12 +722,21 @@ public class CampaignManager {
                         SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 1.0f, 1.15f);
                 return ActionResult.SUCCESS;
             }
+            // Era I Live Errand: Pet/check animals in the Scythian corral!
+            if (entity instanceof AnimalEntity && TuvaEra.fromWorld(world) == TuvaEra.SCYTHIAN) {
+                if (world instanceof ServerWorld sw) {
+                    sw.spawnParticles(ParticleTypes.HEART, entity.getX(), entity.getBodyY(0.9), entity.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
+                }
+                if (completeSideQuestSlot(sp.getServer(), sp, TuvaEra.SCYTHIAN, 2, "Проверил и приласкал животных в скифском загоне")) {
+                    sp.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 2));
+                }
+            }
         }
         return ActionResult.PASS;
     }
 
     // =========================================================================
-    // FINALE: RETURN HOME AFTER DEFEATING TITAN-DOG!
+    // FINALE: RETURN HOME AFTER DEFEATING MEGA-DESTROYER DOG!
     // =========================================================================
     public static void returnHomeFinale(MinecraftServer server) {
         CampaignState state = CampaignState.get(server);
@@ -659,6 +747,7 @@ public class CampaignManager {
 
         state.currentEraIndex = 0;
         state.currentWave = 0;
+        state.battleStarted = false;
         state.eraCompleted = false;
         state.campaignFinished = true;
         state.markDirty();
@@ -668,56 +757,160 @@ public class CampaignManager {
         playBattleTrack(server, overworld, ModSounds.MUSIC_CHUREEM_TYP_AAR, "Ишкин Оглу — Чүрээм тып аар (Финал)");
 
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            p.teleport(overworld, home.getX() + 0.5, home.getY() + 1.0, home.getZ() + 1.5, 180f, 0f);
+            p.teleport(overworld, home.getX() + 0.5, home.getY() + 0.5, home.getZ() + 0.5, 180f, 0f);
             p.setHealth(p.getMaxHealth());
             p.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.2f, 1.0f);
-            p.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 3));
-            sendTitle(p, "§6§lВЫ ВЕРНУЛИСЬ ДОМОЙ!", "§aХроники Времени Тывы пройдены всей командой!");
+            p.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 3));
+            sendTitle(p, "§6§lВЫ ВЕРНУЛИСЬ В РОДНУЮ ДЕРЕВНЮ!", "§aХроники Времени Тывы пройдены всей командой!");
         }
         server.getPlayerManager().broadcast(
-                Text.literal("§6§l✦ ПОЗДРАВЛЯЕМ! §fГроза стихла, часы замолчали — вы прошли все 8 эпох от Скифов до Разлома Грома и вернулись домой!"),
+                Text.literal("§6§l✦ ПОЗДРАВЛЯЕМ! §fГроза стихла — вы защитили все 8 поселений Тывы, провели 8 ритуалов и вернулись домой!"),
                 false
         );
         syncHud(server, state, TuvaEra.HOME);
     }
 
     // =========================================================================
-    // HELPERS
+    // 8 COMPLETELY UNIQUE ERA RITUALS!
     // =========================================================================
-    private static void clearActiveCombat(MinecraftServer server) {
-        activeWaveMobs.clear();
-        clearBossBar();
-        nextWaveDelay = 0;
-    }
+    public static void performShamanicRitual(MinecraftServer server, ServerPlayerEntity caster) {
+        if (server == null || caster == null) return;
+        ServerWorld sw = caster.getServerWorld();
+        TuvaEra era = TuvaEra.fromWorld(sw);
 
-    private static void clearBossBar() {
-        if (bossBar != null) {
-            bossBar.clearPlayers();
-            bossBar = null;
+        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
+                ModSounds.SFX_SHAMAN_DRUM, SoundCategory.PLAYERS, 1.5f, 0.95f);
+
+        switch (era) {
+            case SCYTHIAN -> {
+                // ERA I: Ритуал Золотого Оленя (Golden Flame Spiral + Strength/FireRes/Speed + bonus Gold!)
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.FLAME, ParticleTypes.END_ROD);
+                buffAll(server, new StatusEffectInstance(StatusEffects.STRENGTH, 700, 1),
+                        new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 800, 0),
+                        new StatusEffectInstance(StatusEffects.SPEED, 600, 0));
+                caster.giveItemStack(new ItemStack(Items.GOLDEN_APPLE, 1));
+                server.getPlayerManager().broadcast(Text.literal("§6§l☀ [РИТУАЛ ЗОЛОТОГО ОЛЕНЯ] §fСолнце Кургана Аржаан даровало команде Силу II, Скорость и Золотое яблоко!"), false);
+            }
+            case MONGOL -> {
+                // ERA II: Великий Ритуал Оваа — призыв 2 верных Духов-Волков + Хөөмей!
+                sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.SFX_KHOOMEI_CHANT, SoundCategory.PLAYERS, 1.5f, 1.0f);
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL);
+                for (int i = 0; i < 2; i++) {
+                    WolfEntity spiritWolf = EntityType.WOLF.create(sw);
+                    if (spiritWolf != null) {
+                        spiritWolf.setOwner(caster);
+                        spiritWolf.setCustomName(Text.literal("§bДух-Волк Предков Тывы"));
+                        spiritWolf.setCustomNameVisible(true);
+                        spiritWolf.setHealth(spiritWolf.getMaxHealth());
+                        spiritWolf.refreshPositionAndAngles(caster.getX() + (i == 0 ? -2.0 : 2.0), caster.getY(), caster.getZ(), 0f, 0f);
+                        sw.spawnEntity(spiritWolf);
+                    }
+                }
+                buffAll(server, new StatusEffectInstance(StatusEffects.REGENERATION, 500, 1),
+                        new StatusEffectInstance(StatusEffects.STRENGTH, 600, 1));
+                server.getPlayerManager().broadcast(Text.literal("§d§l🥁 [РИТУАЛ ОВАА] §fИз синего пламени вышли 2 верных Духа-Волка на помощь вашей команде!"), false);
+            }
+            case BELOTSARSK_1914 -> {
+                // ERA III: Обряд Артыш у реки Енисей (Juniper smoke + Resistance II + Luck + Tea/Kvass!)
+                sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.SFX_RITUAL_BELL, SoundCategory.PLAYERS, 1.4f, 1.1f);
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.CAMPFIRE_COSY_SMOKE, ParticleTypes.HAPPY_VILLAGER);
+                buffAll(server, new StatusEffectInstance(StatusEffects.RESISTANCE, 800, 1),
+                        new StatusEffectInstance(StatusEffects.LUCK, 1200, 1));
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    p.giveItemStack(new ItemStack(ModItems.MINUSINSK_KVASS, 2));
+                }
+                server.getPlayerManager().broadcast(Text.literal("§e§l🌿 [ОБРЯД «АРТЫШ» У ЕНИСЕЯ] §fДым степного можжевельника очистил дорогу! Команда получила Защиту II и Минусинский Квас!"), false);
+            }
+            case FRONT_1941 -> {
+                // ERA IV: Ритуал Огненного Оберега Воинов (Full Heal + Absorption III + Resistance II!)
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.FLAME, ParticleTypes.LAVA);
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    p.setHealth(p.getMaxHealth());
+                }
+                buffAll(server, new StatusEffectInstance(StatusEffects.ABSORPTION, 900, 2),
+                        new StatusEffectInstance(StatusEffects.RESISTANCE, 700, 1));
+                server.getPlayerManager().broadcast(Text.literal("§c§l🔥 [ОГНЕННЫЙ ОБЕРЕГ ВОИНОВ 1941] §fКоманда полностью исцелена и защищена золотыми сердцами от миномётов!"), false);
+            }
+            case MODERN_KYZYL -> {
+                // ERA V: Обряд Белой Пищи «Ак Чем» (White sparks + Notes + Jump/Speed + Lemonade!)
+                sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.SFX_DOG_PURR_HAPPY, SoundCategory.PLAYERS, 1.4f, 1.0f);
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.CLOUD, ParticleTypes.NOTE);
+                buffAll(server, new StatusEffectInstance(StatusEffects.JUMP_BOOST, 800, 1),
+                        new StatusEffectInstance(StatusEffects.SPEED, 800, 1),
+                        new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1));
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    p.giveItemStack(new ItemStack(ModItems.MINUSINSK_LEMONADE, 2));
+                }
+                server.getPlayerManager().broadcast(Text.literal("§b§l🥛 [ОБРЯД БЕЛОЙ ПИЩИ «АК ЧЕМ»] §fПсы Кызыла радостно лают! Вся команда получила Прыгучесть II, Скорость II и Лимонад!"), false);
+            }
+            case DOG_EMPIRE -> {
+                // ERA VI: Ритуал Коронации Степного Ветра (Weakens Imperial enemies + Strength III!)
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.END_ROD, ParticleTypes.ELECTRIC_SPARK);
+                for (LivingEntity e : sw.getEntitiesByClass(HostileEntity.class, caster.getBoundingBox().expand(24.0), LivingEntity::isAlive)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 300, 1));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 300, 1));
+                }
+                buffAll(server, new StatusEffectInstance(StatusEffects.STRENGTH, 700, 2),
+                        new StatusEffectInstance(StatusEffects.SPEED, 700, 1));
+                server.getPlayerManager().broadcast(Text.literal("§6§l👑 [РИТУАЛ СТЕПНОГО ВЕТРА] §fИмперские гвардейцы ослаблены, а ваша команда обрела Силу III!"), false);
+            }
+            case SHANGHAI_2099 -> {
+                // ERA VII: Кибер-Шаманский Взлом Матрицы (Cyber glitch + Glow/Slow all cyber-dogs + Speed III!)
+                ModNetworking.sendFxToAll(server, ModNetworking.FX_CYBER_GLITCH, 0.9f, 30);
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.ELECTRIC_SPARK, ParticleTypes.PORTAL);
+                for (LivingEntity e : sw.getEntitiesByClass(HostileEntity.class, caster.getBoundingBox().expand(36.0), LivingEntity::isAlive)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 600, 0));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 300, 2));
+                }
+                buffAll(server, new StatusEffectInstance(StatusEffects.NIGHT_VISION, 1200, 0),
+                        new StatusEffectInstance(StatusEffects.SPEED, 700, 2),
+                        new StatusEffectInstance(StatusEffects.STRENGTH, 700, 1));
+                server.getPlayerManager().broadcast(Text.literal("§d§l⚡ [КИБЕР-ШАМАНСКИЙ ВЗЛОМ МАТРИЦЫ] §fСистемы кибер-псов взломаны и подсвечены! Команда получила Скорость III!"), false);
+            }
+            case THUNDER_RIFT -> {
+                // ERA VIII: Небесная Мандала Призыва 4 Буддийских Богов!
+                if (!deitiesSummonedThisFight) {
+                    summonBuddhistDeitiesFromHeaven(server, sw);
+                } else {
+                    sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 1.8f, 1.0f);
+                    spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.END_ROD, ParticleTypes.TOTEM_OF_UNDYING);
+                }
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) p.setHealth(p.getMaxHealth());
+                buffAll(server, new StatusEffectInstance(StatusEffects.ABSORPTION, 900, 3),
+                        new StatusEffectInstance(StatusEffects.JUMP_BOOST, 900, 1),
+                        new StatusEffectInstance(StatusEffects.REGENERATION, 600, 1));
+                server.getPlayerManager().broadcast(Text.literal("§6§l☸ [НЕБЕСНАЯ МАНДАЛА БОГОВ] §fБлагословение Будды, Тары, Махакалы и Авалокитешвары наполнило команду!"), false);
+            }
+            default -> {
+                spawnPillar(sw, caster.getX(), caster.getY(), caster.getZ(), ParticleTypes.FLAME, ParticleTypes.HEART);
+                buffAll(server, new StatusEffectInstance(StatusEffects.REGENERATION, 300, 1));
+                server.getPlayerManager().broadcast(Text.literal("§6🔥 Домашний обряд уюта согрел всю команду!"), true);
+            }
         }
-        activeBossUuid = null;
+
+        if (era != TuvaEra.HOME) {
+            completeSideQuestSlot(server, caster, era, 1, "Проведён ритуал: " + era.ritualName);
+        }
     }
 
-    private static void sendTitle(ServerPlayerEntity player, String title, String subtitle) {
-        player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
-        player.networkHandler.sendPacket(new TitleS2CPacket(Text.literal(title)));
-        player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(subtitle)));
+    private static void spawnPillar(ServerWorld sw, double x, double y, double z,
+                                    net.minecraft.particle.ParticleEffect p1, net.minecraft.particle.ParticleEffect p2) {
+        for (int h = 0; h < 16; h++) {
+            sw.spawnParticles(p1, x, y + h * 0.65, z, 5, 1.1, 0.2, 1.1, 0.04);
+            sw.spawnParticles(p2, x, y + h * 0.65, z, 3, 1.5, 0.2, 1.5, 0.03);
+        }
     }
 
-    private static String buildStatusLine(CampaignState state, TuvaEra era) {
-        if (era == TuvaEra.HOME) return "Найдите Часы Времени в сундуке дома";
-        if (state.eraCompleted) return "Эпоха пройдена! ПКМ по Часам Времени";
-        if (era == TuvaEra.SHANGHAI_2099 && !state.shanghaiEnteredBuilding) return "Войдите в мега-здание Шанхая!";
-        return "Врагов осталось: " + activeWaveMobs.size();
-    }
-
-    private static void syncHud(MinecraftServer server, CampaignState state, TuvaEra era) {
-        ModNetworking.syncHudToAll(server, era.index, state.currentWave, era.totalWaves,
-                state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
+    private static void buffAll(MinecraftServer server, StatusEffectInstance... effects) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            for (StatusEffectInstance eff : effects) {
+                p.addStatusEffect(new StatusEffectInstance(eff));
+            }
+        }
     }
 
     // =========================================================================
-    // BATTLE MUSIC, SHAMANIC RITUALS & HEAVENLY BUDDHIST DEITIES!
+    // BATTLE MUSIC & BUDDHIST DEITIES FROM HEAVEN
     // =========================================================================
     public static void startEraBattleMusic(MinecraftServer server, ServerWorld world, TuvaEra era) {
         switch (era) {
@@ -747,44 +940,6 @@ public class CampaignManager {
         server.getPlayerManager().broadcast(Text.literal("§d♫ [Музыка битвы] §e" + label), true);
     }
 
-    public static void performShamanicRitual(MinecraftServer server, ServerPlayerEntity caster) {
-        if (server == null || caster == null) return;
-        ServerWorld sw = caster.getServerWorld();
-        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
-                ModSounds.SFX_SHAMAN_DRUM, SoundCategory.PLAYERS, 1.6f, 0.9f);
-        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
-                ModSounds.SFX_KHOOMEI_CHANT, SoundCategory.PLAYERS, 1.5f, 1.0f);
-        sw.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
-                ModSounds.SFX_RITUAL_BELL, SoundCategory.PLAYERS, 1.3f, 1.0f);
-
-        // Tall ascending pillar of fire & spirit particles + cosmetic lightning!
-        for (int h = 0; h < 18; h++) {
-            sw.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    caster.getX(), caster.getY() + h * 0.6, caster.getZ(), 6, 1.2, 0.2, 1.2, 0.04);
-            sw.spawnParticles(ParticleTypes.END_ROD,
-                    caster.getX(), caster.getY() + h * 0.6, caster.getZ(), 3, 1.6, 0.2, 1.6, 0.03);
-        }
-        LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(sw);
-        if (bolt != null) {
-            bolt.refreshPositionAfterTeleport(caster.getX(), caster.getY(), caster.getZ());
-            bolt.setCosmetic(true);
-            sw.spawnEntity(bolt);
-        }
-
-        ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.65f, 14);
-        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            p.setHealth(p.getMaxHealth());
-            p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 600, 1));
-            p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 600, 1));
-            p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1));
-            p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 600, 2));
-        }
-        server.getPlayerManager().broadcast(
-                Text.literal("§6§l🔥 [ВЕЛИКИЙ ШАМАНСКИЙ РИТУАЛ] §fДухи предков Тывы откликнулись на бубен и хөөмей! Вся команда исцелена и усилена!"),
-                false
-        );
-    }
-
     public static void summonBuddhistDeitiesFromHeaven(MinecraftServer server, ServerWorld world) {
         if (server == null || world == null) return;
         deitiesSummonedThisFight = true;
@@ -792,8 +947,8 @@ public class CampaignManager {
         ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.95f, 25);
         ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.4f, 25);
 
-        world.playSound(null, 0.5, 70.0, 18.0, ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 3.0f, 0.95f);
-        world.playSound(null, 0.5, 70.0, 18.0, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, 2.5f, 0.8f);
+        world.playSound(null, 0.5, 70.0, 26.0, ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 3.0f, 0.95f);
+        world.playSound(null, 0.5, 70.0, 26.0, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, 2.5f, 0.8f);
 
         server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
         server.getPlayerManager().broadcast(
@@ -806,19 +961,18 @@ public class CampaignManager {
         );
         server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
 
-        double[][] spawnOffsets = {{-12, 10}, {12, 10}, {-12, 26}, {12, 26}};
+        double[][] spawnOffsets = {{-12, 18}, {12, 18}, {-12, 34}, {12, 34}};
         for (int i = 0; i < 4; i++) {
             BuddhistDeityEntity deity = ModEntities.BUDDHIST_DEITY.create(world);
             if (deity != null) {
                 double sx = spawnOffsets[i][0];
                 double sz = spawnOffsets[i][1];
-                double startY = 98.0 + i * 3.0; // HIGH IN THE HEAVENS!
+                double startY = 98.0 + i * 3.0;
                 double hoverY = 70.5 + (i % 2) * 2.5;
                 deity.configureDeity(i, hoverY, i);
                 deity.refreshPositionAndAngles(sx, startY, sz, 0f, 0f);
                 world.spawnEntity(deity);
 
-                // Heavenly vertical beam of light from the clouds down to the ground!
                 for (int y = 65; y <= (int) startY; y += 2) {
                     world.spawnParticles(ParticleTypes.END_ROD, sx, y, sz, 4, 0.6, 0.4, 0.6, 0.02);
                 }
@@ -830,6 +984,102 @@ public class CampaignManager {
                 }
             }
         }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    private static void clearActiveCombat(MinecraftServer server) {
+        activeWaveMobs.clear();
+        clearBossBar();
+        nextWaveDelay = 0;
+    }
+
+    private static void clearBossBar() {
+        if (bossBar != null) {
+            bossBar.clearPlayers();
+            bossBar = null;
+        }
+        activeBossUuid = null;
+    }
+
+    private static void sendTitle(ServerPlayerEntity player, String title, String subtitle) {
+        player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
+        player.networkHandler.sendPacket(new TitleS2CPacket(Text.literal(title)));
+        player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(subtitle)));
+    }
+
+    private static String buildStatusLine(CampaignState state, TuvaEra era) {
+        if (era == TuvaEra.HOME) return "Осмотрите деревню • Часы в сундуке";
+        if (state.eraCompleted) return "Спасено! ПКМ по Часам Времени";
+        if (!state.battleStarted) return "Изучайте поселение • Бой у Военного!";
+        return "Врагов осталось: " + activeWaveMobs.size();
+    }
+
+    private static void syncHud(MinecraftServer server, CampaignState state, TuvaEra era) {
+        ModNetworking.syncHudToAll(server, era.index, state.currentWave, era.totalWaves,
+                state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
+    }
+
+    // =========================================================================
+    // HORSEBACK RIDING SIDE QUEST TRACKER & CAFE ERRAND SYSTEM
+    // =========================================================================
+    private static void trackHorsebackRidingQuest(MinecraftServer server, CampaignState state) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            UUID uid = p.getUuid();
+            if (p.getVehicle() instanceof AbstractHorseEntity) {
+                TuvaEra era = TuvaEra.fromWorld(p.getServerWorld());
+                int idx = era.index;
+                if (state.horseRideDone[idx]) continue;
+
+                Vec3d cur = p.getPos();
+                Vec3d prev = lastHorsePos.put(uid, cur);
+                if (prev != null && prev.distanceTo(cur) < 15.0) {
+                    double d = horseDistance.getOrDefault(uid, 0.0) + prev.distanceTo(cur);
+                    horseDistance.put(uid, d);
+                    int meters = (int) Math.floor(d);
+                    if (meters < 25) {
+                        p.sendMessage(Text.literal("§6🐴 Скачка на лошади: §e" + meters + " / 25 м"), true);
+                    } else {
+                        state.horseRideDone[idx] = true;
+                        state.cafeUnlocked[idx] = true;
+                        state.markDirty();
+                        horseDistance.remove(uid);
+                        p.playSound(SoundEvents.ENTITY_HORSE_AMBIENT, SoundCategory.PLAYERS, 1.2f, 1.0f);
+                        p.playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
+                        server.getPlayerManager().broadcast(
+                                Text.literal("§6§l🐴 [КОННАЯ СКАЧКА ВЫПОЛНЕНА!] §f" + p.getName().getString()
+                                        + " проскакал 25 метров верхом! §aКафе этой эпохи теперь угостит вас тувинскими блюдами!"),
+                                false
+                        );
+                        if (era != TuvaEra.HOME) {
+                            completeSideQuestSlot(server, p, era, 2, "Проскакал верхом на степной лошади (25 м)");
+                        }
+                    }
+                }
+            } else {
+                lastHorsePos.remove(uid);
+            }
+        }
+    }
+
+    public static void unlockCafeForEra(MinecraftServer server, ServerPlayerEntity player, TuvaEra era, String reason) {
+        if (server == null) return;
+        CampaignState state = CampaignState.get(server);
+        if (!state.cafeUnlocked[era.index]) {
+            state.cafeUnlocked[era.index] = true;
+            state.markDirty();
+            server.getPlayerManager().broadcast(
+                    Text.literal("§e🍽 [Поручение кафе выполнено!] §f" + reason + " — §aтеперь в местном кафе можно поесть и выпить!"),
+                    false
+            );
+            player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
+        }
+    }
+
+    public static boolean isCafeUnlocked(MinecraftServer server, TuvaEra era) {
+        if (server == null) return false;
+        return CampaignState.get(server).cafeUnlocked[era.index];
     }
 
 }

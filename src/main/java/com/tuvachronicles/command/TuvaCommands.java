@@ -45,6 +45,28 @@ public class TuvaCommands {
                             ), false);
                             return 1;
                         }))
+                .then(CommandManager.literal("armor")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_HAT, 1));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_DEEL, 1));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_TROUSERS, 1));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_BOOTS, 1));
+                            p.sendMessage(Text.literal("§6👘 Выдана полная Тувинская Национальная Броня («Бөрт», «Дээл», «Чүвүр», «Кадыг идик»)!"), false);
+                            return 1;
+                        }))
+                .then(CommandManager.literal("food")
+                        .executes(ctx -> {
+                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_BUUZA, 4));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_KHUSHUUR, 4));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_SOGAJA, 4));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_BOORZAK, 6));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 3));
+                            p.giveItemStack(new ItemStack(ModItems.TUVA_KHOITPAK, 3));
+                            p.sendMessage(Text.literal("§6🥟 Выдан полный стол тувинской кухни!"), false);
+                            return 1;
+                        }))
                 .then(CommandManager.literal("drinks")
                         .executes(ctx -> {
                             ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
