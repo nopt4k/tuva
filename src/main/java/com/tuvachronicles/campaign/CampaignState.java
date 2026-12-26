@@ -1,6 +1,9 @@
 package com.tuvachronicles.campaign;
 
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -19,21 +22,27 @@ public class CampaignState extends PersistentState {
     public boolean shanghaiEnteredBuilding = false;
     public BlockPos homePos = new BlockPos(0, 70, 0);
 
+    // 4 varied side quest slots per era: 0=Relic, 1=Ritual, 2=Resident/Horse/Dog Errand, 3=Cafe Culinary Errand!
     public final int[] sideQuestProgress = new int[10];
     public final boolean[] sideQuestRewarded = new boolean[10];
     public final boolean[] relicQuestDone = new boolean[10];
     public final boolean[] ritualQuestDone = new boolean[10];
     public final boolean[] errandQuestDone = new boolean[10];
+    public final boolean[] cafeQuestDone = new boolean[10];
     public final boolean[] cafeUnlocked = new boolean[10];
     public final boolean[] horseRideDone = new boolean[10];
     public final Set<Integer> builtArenas = new HashSet<>();
+
+    // Per-player ONE-TIME free meal & armor tracking ("playerUuid:eraIndex")
+    public final Set<String> claimedCafeMeals = new HashSet<>();
+    public final Set<String> claimedArmorRewards = new HashSet<>();
 
     public static CampaignState get(MinecraftServer server) {
         ServerWorld overworld = server.getOverworld();
         return overworld.getPersistentStateManager().getOrCreate(
                 CampaignState::fromNbt,
                 CampaignState::new,
-                "tuvachronicles_campaign_state_v5"
+                "tuvachronicles_campaign_state_v6"
         );
     }
 
@@ -66,9 +75,15 @@ public class CampaignState extends PersistentState {
         readBools(nbt, "RelicDone", s.relicQuestDone);
         readBools(nbt, "RitualDone", s.ritualQuestDone);
         readBools(nbt, "ErrandDone", s.errandQuestDone);
+        readBools(nbt, "CafeQuestDone", s.cafeQuestDone);
         readBools(nbt, "CafeUnlocked", s.cafeUnlocked);
         readBools(nbt, "HorseRideDone", s.horseRideDone);
         for (int a : nbt.getIntArray("BuiltArenas")) s.builtArenas.add(a);
+
+        NbtList meals = nbt.getList("ClaimedMeals", NbtElement.STRING_TYPE);
+        for (int i = 0; i < meals.size(); i++) s.claimedCafeMeals.add(meals.getString(i));
+        NbtList armors = nbt.getList("ClaimedArmors", NbtElement.STRING_TYPE);
+        for (int i = 0; i < armors.size(); i++) s.claimedArmorRewards.add(armors.getString(i));
         return s;
     }
 
@@ -89,9 +104,17 @@ public class CampaignState extends PersistentState {
         writeBools(nbt, "RelicDone", relicQuestDone);
         writeBools(nbt, "RitualDone", ritualQuestDone);
         writeBools(nbt, "ErrandDone", errandQuestDone);
+        writeBools(nbt, "CafeQuestDone", cafeQuestDone);
         writeBools(nbt, "CafeUnlocked", cafeUnlocked);
         writeBools(nbt, "HorseRideDone", horseRideDone);
         nbt.putIntArray("BuiltArenas", builtArenas.stream().mapToInt(Integer::intValue).toArray());
+
+        NbtList meals = new NbtList();
+        for (String m : claimedCafeMeals) meals.add(NbtString.of(m));
+        nbt.put("ClaimedMeals", meals);
+        NbtList armors = new NbtList();
+        for (String a : claimedArmorRewards) armors.add(NbtString.of(a));
+        nbt.put("ClaimedArmors", armors);
         return nbt;
     }
 
@@ -103,12 +126,15 @@ public class CampaignState extends PersistentState {
         this.campaignFinished = false;
         this.shanghaiEnteredBuilding = false;
         this.homePos = newHome;
+        this.claimedCafeMeals.clear();
+        this.claimedArmorRewards.clear();
         for (int i = 0; i < sideQuestProgress.length; i++) {
             sideQuestProgress[i] = 0;
             sideQuestRewarded[i] = false;
             relicQuestDone[i] = false;
             ritualQuestDone[i] = false;
             errandQuestDone[i] = false;
+            cafeQuestDone[i] = false;
             cafeUnlocked[i] = false;
             horseRideDone[i] = false;
         }

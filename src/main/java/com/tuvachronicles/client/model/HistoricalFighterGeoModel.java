@@ -19,7 +19,9 @@ public class HistoricalFighterGeoModel extends GeoModel<HistoricalFighterEntity>
             new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/mongol_warrior.png"),
             new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/bandit_1914.png"),
             new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/soldier_1941.png"),
-            new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/shanghai_drone.png")
+            new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/shanghai_drone.png"),
+            new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/medic_ancient.png"),
+            new Identifier(TuvaChroniclesMod.MOD_ID, "textures/entity/medic_modern.png")
     };
 
     @Override

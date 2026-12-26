@@ -40,7 +40,7 @@ public class TuvaCommands {
                             TuvaEra e = TuvaEra.byIndex(s.currentEraIndex);
                             ctx.getSource().sendFeedback(() -> Text.literal(
                                     "§6[" + e.title + "] §fВолна: " + s.currentWave + "/" + e.totalWaves
-                                            + " • Доп. квест: " + s.sideQuestProgress[e.index] + "/3"
+                                            + " • Доп. квест: " + s.sideQuestProgress[e.index] + "/4"
                                             + " • Завершена: " + (s.eraCompleted ? "§aДА" : "§cНЕТ")
                             ), false);
                             return 1;

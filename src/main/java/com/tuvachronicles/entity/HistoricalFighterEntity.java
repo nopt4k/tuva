@@ -15,6 +15,9 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -25,10 +28,23 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.List;
+
 /**
- * GeckoLib-animated Historical Era Fighter (Scythian, Mongol, 1914 Bandit, 1941 Soldier, Shanghai Drone)
+ * GeckoLib-animated Historical Era Fighter with Tactical Warrior Classes (Eras 1-4):
+ * - CLASS_MELEE  (0): Standard warrior / raider
+ * - CLASS_ARCHER (1): Ranged archer / marksman
+ * - CLASS_MEDIC  (2): Field Medic / Steppe Healer (heals wounded allies around them!)
+ * - CLASS_RIDER  (3): Cavalry Rider (fast mounted horseman!)
+ * - CLASS_HEAVY  (4): Shield-Bearer / Heavy Vanguard (shield + knockback resistance)
  */
 public class HistoricalFighterEntity extends HostileEntity implements GeoEntity {
+    public static final int CLASS_MELEE  = 0;
+    public static final int CLASS_ARCHER = 1;
+    public static final int CLASS_MEDIC  = 2;
+    public static final int CLASS_RIDER  = 3;
+    public static final int CLASS_HEAVY  = 4;
+
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.historical_fighter.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.historical_fighter.walk");
     private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.historical_fighter.attack");
@@ -40,9 +56,12 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
             DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> AIMING =
             DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Integer> WARRIOR_CLASS =
+            DataTracker.registerData(HistoricalFighterEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int shootCooldown = 30;
+    private int healCooldown = 65;
 
     public HistoricalFighterEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -62,6 +81,7 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
         this.dataTracker.startTracking(VARIANT, 0);
         this.dataTracker.startTracking(RANGED, false);
         this.dataTracker.startTracking(AIMING, false);
+        this.dataTracker.startTracking(WARRIOR_CLASS, CLASS_MELEE);
     }
 
     @Override
@@ -100,8 +120,15 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
     }
 
     public void configure(int variant, boolean ranged, double maxHealth, double attackDamage, double speed) {
+        configureClass(variant, ranged ? CLASS_ARCHER : CLASS_MELEE, ranged, maxHealth, attackDamage, speed);
+    }
+
+    public void configureClass(int variant, int warriorClass, boolean ranged,
+                               double maxHealth, double attackDamage, double speed) {
         this.dataTracker.set(VARIANT, variant);
+        this.dataTracker.set(WARRIOR_CLASS, warriorClass);
         this.dataTracker.set(RANGED, ranged);
+
         var hpAttr = this.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (hpAttr != null) hpAttr.setBaseValue(maxHealth);
         this.setHealth((float) maxHealth);
@@ -110,24 +137,58 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
         var spdAttr = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
         if (spdAttr != null) spdAttr.setBaseValue(speed);
 
-        switch (variant) {
-            case 0 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : ModItems.NOMAD_SABER));
-            case 1 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : ModItems.NOMAD_SABER));
-            case 2 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.REVOLVER_1914 : Items.IRON_AXE));
-            case 3 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.MOSIN_RIFLE : Items.IRON_SWORD));
-            case 4 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.SHANGHAI_PLASMA_CARBINE));
+        if (warriorClass == CLASS_HEAVY) {
+            var kb = this.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
+            if (kb != null) kb.setBaseValue(0.65);
+            this.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            this.setEquipmentDropChance(EquipmentSlot.OFFHAND, 0.0f);
+        }
+
+        if (warriorClass == CLASS_MEDIC) {
+            this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.TUVA_TEA));
+        } else {
+            switch (variant) {
+                case 0, 1 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.SCYTHIAN_BOW : ModItems.NOMAD_SABER));
+                case 2 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.REVOLVER_1914 : Items.IRON_AXE));
+                case 3 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ranged ? ModItems.MOSIN_RIFLE : Items.IRON_SWORD));
+                case 4 -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.SHANGHAI_PLASMA_CARBINE));
+                default -> this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.NOMAD_SABER));
+            }
         }
         this.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0f);
     }
 
     public int getVariant() { return this.dataTracker.get(VARIANT); }
+    public int getWarriorClass() { return this.dataTracker.get(WARRIOR_CLASS); }
     public boolean isRangedFighter() { return this.dataTracker.get(RANGED); }
     public boolean isAimingWeapon() { return this.dataTracker.get(AIMING); }
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient && isRangedFighter()) {
+        if (this.getWorld().isClient) return;
+
+        // COMBAT MEDIC CLASS: Periodically heals wounded nearby ally warriors!
+        if (getWarriorClass() == CLASS_MEDIC && --healCooldown <= 0) {
+            healCooldown = 75;
+            if (this.getWorld() instanceof ServerWorld sw) {
+                List<HostileEntity> allies = sw.getEntitiesByClass(HostileEntity.class,
+                        this.getBoundingBox().expand(10.0, 4.0, 10.0),
+                        e -> e.isAlive() && e.getHealth() < e.getMaxHealth());
+                if (!allies.isEmpty()) {
+                    for (HostileEntity ally : allies) {
+                        ally.heal(7.0f);
+                        sw.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.85), ally.getZ(), 4, 0.35, 0.35, 0.35, 0.04);
+                    }
+                    sw.spawnParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getBodyY(0.7), this.getZ(), 10, 0.8, 0.6, 0.8, 0.05);
+                    sw.playSound(null, this.getX(), this.getY(), this.getZ(),
+                            SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.HOSTILE, 0.8f, 1.35f);
+                }
+            }
+        }
+
+        // RANGED SHOOTING LOGIC
+        if (isRangedFighter()) {
             LivingEntity target = this.getTarget();
             boolean shouldAim = false;
             if (target != null && target.isAlive() && this.canSee(target)) {
@@ -163,6 +224,7 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("Variant", getVariant());
         nbt.putBoolean("Ranged", isRangedFighter());
+        nbt.putInt("WarriorClass", getWarriorClass());
     }
 
     @Override
@@ -170,5 +232,6 @@ public class HistoricalFighterEntity extends HostileEntity implements GeoEntity 
         super.readCustomDataFromNbt(nbt);
         this.dataTracker.set(VARIANT, nbt.getInt("Variant"));
         this.dataTracker.set(RANGED, nbt.getBoolean("Ranged"));
+        this.dataTracker.set(WARRIOR_CLASS, nbt.getInt("WarriorClass"));
     }
 }

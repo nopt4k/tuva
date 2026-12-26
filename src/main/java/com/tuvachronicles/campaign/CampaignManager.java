@@ -22,7 +22,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.passive.TraderLlamaEntity;
@@ -80,10 +82,10 @@ public class CampaignManager {
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
         if (bossBar != null) bossBar.addPlayer(player);
         ModNetworking.syncHud(player, era.index, state.currentWave, era.totalWaves,
-                state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
+                state.eraCompleted, state.sideQuestProgress[era.index], 4, buildStatusLine(state, era));
 
         if (state.currentEraIndex == 0) {
-            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v5.0] §fДобро пожаловать в родную деревню! Осмотрите уютный дом, познакомьтесь с соседями, а когда будете готовы — берите §bЧасы Времени §fв сундуке!"), false);
+            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v6.0] §fДобро пожаловать в родную деревню! Осмотрите уютный дом, познакомьтесь с соседями, а когда будете готовы — берите §bЧасы Времени §fв сундуке!"), false);
             player.sendMessage(Text.literal("§7Команды: /tuva start • /tuva status • /tuva era <1-8> • /tuva player • /tuva ritual"), false);
         }
     }
@@ -152,7 +154,7 @@ public class CampaignManager {
                 activator.sendMessage(Text.literal("§eОсновной квест: §f" + current.mainObjective), false);
             }
             activator.sendMessage(Text.literal("§bВолны: §f" + state.currentWave + "/" + current.totalWaves
-                    + " • §aДоп. квесты: §f" + state.sideQuestProgress[current.index] + "/3"), false);
+                    + " • §aДоп. квесты: §f" + state.sideQuestProgress[current.index] + "/4"), false);
             return;
         }
 
@@ -256,7 +258,7 @@ public class CampaignManager {
         server.getPlayerManager().broadcast(Text.literal("§6§l" + era.title), false);
         server.getPlayerManager().broadcast(Text.literal("§a🌿 Мирное время: §fОсмотрите поселение, природу, загон с животными и поговорите с жителями!"), false);
         server.getPlayerManager().broadcast(Text.literal("§e⚔ Когда будете готовы: §fВозьмите оружие этой эпохи и начните оборону у §cВоенного/Командира§f!"), false);
-        server.getPlayerManager().broadcast(Text.literal("§b📜 3 Доп. квеста: §f" + era.sideObjective), false);
+        server.getPlayerManager().broadcast(Text.literal("§b📜 4 Доп. квеста: §f" + era.sideObjective), false);
         server.getPlayerManager().broadcast(Text.literal("§d🥁 Уникальный ритуал: §f" + era.ritualName), false);
         server.getPlayerManager().broadcast(Text.literal("§8§m--------------------------------------------"), false);
     }
@@ -293,7 +295,7 @@ public class CampaignManager {
         // 2. SHANGHAI-2099: Entering the Mega-Building ALSO triggers the assault if not started yet!
         if (era == TuvaEra.SHANGHAI_2099 && !state.battleStarted && !state.eraCompleted) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getWorld() == world && p.getZ() >= 19.0) {
+                if (p.getWorld() == world && p.getZ() >= 23.0) {
                     state.shanghaiEnteredBuilding = true;
                     state.battleStarted = true;
                     state.markDirty();
@@ -423,23 +425,21 @@ public class CampaignManager {
         );
 
         // Open, guaranteed-clear approach corridor coordinates for EVERY era (ZERO stones or walls!)
-        double minZ = (era == TuvaEra.SHANGHAI_2099) ? 30.0 : (era == TuvaEra.THUNDER_RIFT ? 22.0 : 25.0);
-        double maxZ = (era == TuvaEra.SHANGHAI_2099) ? 46.0 : (era == TuvaEra.THUNDER_RIFT ? 36.0 : 39.0);
+        double minZ = (era == TuvaEra.SHANGHAI_2099) ? 32.0 : (era == TuvaEra.THUNDER_RIFT ? 22.0 : 25.0);
+        double maxZ = (era == TuvaEra.SHANGHAI_2099) ? 50.0 : (era == TuvaEra.THUNDER_RIFT ? 36.0 : 39.0);
         double spreadX = (era == TuvaEra.SHANGHAI_2099) ? 11.0 : 9.0;
 
         for (int i = 0; i < baseCount; i++) {
             double sx = ((i / (double) Math.max(1, baseCount - 1)) - 0.5) * 2.0 * spreadX + (RNG.nextDouble() - 0.5) * 2.0;
             double sz = minZ + RNG.nextDouble() * (maxZ - minZ);
             double sy = findSafeSurfaceY(world, (int) Math.round(sx), (int) Math.round(sz));
-            LivingEntity mob = createEraMob(world, era, i % 2 == 0);
+            LivingEntity mob = spawnTacticalEraUnit(world, era, i, sx, sy, sz);
             if (mob != null) {
-                mob.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
-                world.spawnEntity(mob);
                 activeWaveMobs.add(mob.getUuid());
             }
         }
 
-        double bossZ = (era == TuvaEra.SHANGHAI_2099) ? 42.0 : (era == TuvaEra.THUNDER_RIFT ? 30.0 : 35.0);
+        double bossZ = (era == TuvaEra.SHANGHAI_2099) ? 46.0 : (era == TuvaEra.THUNDER_RIFT ? 30.0 : 35.0);
         if (isMiniBossWave) {
             spawnBoss(server, world, era, false, playerScale, bossZ);
         } else if (isBossWave) {
@@ -657,31 +657,34 @@ public class CampaignManager {
         boolean already = switch (slot) {
             case 0 -> state.relicQuestDone[idx];
             case 1 -> state.ritualQuestDone[idx];
-            default -> state.errandQuestDone[idx];
+            case 2 -> state.errandQuestDone[idx];
+            default -> state.cafeQuestDone[idx];
         };
         if (already) return false;
 
         if (slot == 0) state.relicQuestDone[idx] = true;
         else if (slot == 1) state.ritualQuestDone[idx] = true;
-        else state.errandQuestDone[idx] = true;
+        else if (slot == 2) state.errandQuestDone[idx] = true;
+        else state.cafeQuestDone[idx] = true;
 
         int total = (state.relicQuestDone[idx] ? 1 : 0)
                 + (state.ritualQuestDone[idx] ? 1 : 0)
-                + (state.errandQuestDone[idx] ? 1 : 0);
+                + (state.errandQuestDone[idx] ? 1 : 0)
+                + (state.cafeQuestDone[idx] ? 1 : 0);
         state.sideQuestProgress[idx] = total;
         state.markDirty();
 
         server.getPlayerManager().broadcast(
-                Text.literal("§b[Доп. квест " + total + "/3] §f" + player.getName().getString() + " выполнил: §e" + label + "!"),
+                Text.literal("§b[Доп. квест " + total + "/4] §f" + player.getName().getString() + " выполнил: §e" + label + "!"),
                 false
         );
         player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0f, 1.25f);
 
-        if (total >= 3 && !state.sideQuestRewarded[idx]) {
+        if (total >= 4 && !state.sideQuestRewarded[idx]) {
             state.sideQuestRewarded[idx] = true;
             state.markDirty();
             server.getPlayerManager().broadcast(
-                    Text.literal("§a§l★ ВСЕ 3 ДОП. КВЕСТА ЭПОХИ ВЫПОЛНЕНЫ! §eВся команда получает награду эпохи и золотые яблоки!"),
+                    Text.literal("§a§l★ ВСЕ 4 ДОП. КВЕСТА ЭПОХИ ВЫПОЛНЕНЫ! §eВся команда получает награду эпохи и золотые яблоки!"),
                     false
             );
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
@@ -1018,7 +1021,7 @@ public class CampaignManager {
 
     private static void syncHud(MinecraftServer server, CampaignState state, TuvaEra era) {
         ModNetworking.syncHudToAll(server, era.index, state.currentWave, era.totalWaves,
-                state.eraCompleted, state.sideQuestProgress[era.index], 3, buildStatusLine(state, era));
+                state.eraCompleted, state.sideQuestProgress[era.index], 4, buildStatusLine(state, era));
     }
 
     // =========================================================================
@@ -1080,6 +1083,150 @@ public class CampaignManager {
     public static boolean isCafeUnlocked(MinecraftServer server, TuvaEra era) {
         if (server == null) return false;
         return CampaignState.get(server).cafeUnlocked[era.index];
+    }
+
+
+    // =========================================================================
+    // TACTICAL WARRIOR CLASSES FOR ERAS 1-4 (MEDIC, MOUNTED RIDER, SHIELD-BEARER, ARCHER, MELEE)
+    // =========================================================================
+    private static LivingEntity spawnTacticalEraUnit(ServerWorld world, TuvaEra era, int idx,
+                                                     double sx, double sy, double sz) {
+        if (era.index >= 1 && era.index <= 4) {
+            HistoricalFighterEntity f = ModEntities.HISTORICAL_FIGHTER.create(world);
+            if (f == null) return null;
+            int baseSkin = era.index - 1; // 0=Scythian, 1=Mongol, 2=1914, 3=1941
+            double hpBase = 34.0 + baseSkin * 7.0;
+            double dmgBase = 5.5 + baseSkin * 0.8;
+
+            // Rotate through 5 distinct tactical warrior classes!
+            int roleIdx = idx % 5;
+            if (roleIdx == 0) {
+                // CLASS: MOUNTED CAVALRY RIDER (Всадник на боевом коне!)
+                boolean riderRanged = (era == TuvaEra.MONGOL || era == TuvaEra.BELOTSARSK_1914);
+                f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_RIDER, riderRanged, hpBase + 8, dmgBase + 1.0, 0.34);
+                String rName = switch (era) {
+                    case SCYTHIAN -> "§6⚔ Скифский Всадник";
+                    case MONGOL -> "§b🏹 Конный Всадник Орды";
+                    case BELOTSARSK_1914 -> "§e🐎 Таёжный Всадник 1914";
+                    default -> "§7🐎 Разведчик-Кавалерист 1941";
+                };
+                f.setCustomName(Text.literal(rName));
+                f.setCustomNameVisible(true);
+                f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(f);
+
+                // Spawn armored battle horse & mount the rider!
+                HorseEntity mount = EntityType.HORSE.create(world);
+                if (mount != null) {
+                    mount.setTame(true);
+                    mount.saddle(null);
+                    mount.equipStack(EquipmentSlot.CHEST, new ItemStack(
+                            era == TuvaEra.SCYTHIAN ? Items.LEATHER_HORSE_ARMOR
+                                    : (era == TuvaEra.MONGOL ? Items.GOLDEN_HORSE_ARMOR : Items.IRON_HORSE_ARMOR)));
+                    mount.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                    world.spawnEntity(mount);
+                    f.startRiding(mount, true);
+                }
+                return f;
+            } else if (roleIdx == 1) {
+                // CLASS: COMBAT MEDIC / HEALER (Полевой Медик / Степной Знахарь!)
+                int medicSkin = (era.index <= 2) ? 5 : 6; // 5=Ancient Healer, 6=Modern Field Medic
+                f.configureClass(medicSkin, HistoricalFighterEntity.CLASS_MEDIC, false, hpBase + 4, dmgBase - 1.0, 0.28);
+                String mName = switch (era) {
+                    case SCYTHIAN -> "§a✚ Скифский Знахарь-Лекарь";
+                    case MONGOL -> "§a✚ Степной Лекарь Орды";
+                    case BELOTSARSK_1914 -> "§a✚ Полевой Санитар 1914";
+                    default -> "§a✚ Фронтовой Медик 1941";
+                };
+                f.setCustomName(Text.literal(mName));
+                f.setCustomNameVisible(true);
+                f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(f);
+                return f;
+            } else if (roleIdx == 2) {
+                // CLASS: HEAVY SHIELD-BEARER (Щитоносец / Штурмовик!)
+                f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_HEAVY, false, hpBase + 22, dmgBase + 1.5, 0.25);
+                String hName = switch (era) {
+                    case SCYTHIAN -> "§6🛡 Скифский Щитоносец";
+                    case MONGOL -> "§b🛡 Тяжёлый Багатур";
+                    case BELOTSARSK_1914 -> "§e🛡 Громила с Заставы";
+                    default -> "§7🛡 Штурмовик-Бронебоец";
+                };
+                f.setCustomName(Text.literal(hName));
+                f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(f);
+                return f;
+            } else if (roleIdx == 3) {
+                // CLASS: ARCHER / MARKSMAN (Лучник / Стрелок!)
+                f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_ARCHER, true, hpBase - 2, dmgBase, 0.29);
+                String aName = switch (era) {
+                    case SCYTHIAN -> "§6Скифский Лучник";
+                    case MONGOL -> "§bСтепной Лучник Орды";
+                    case BELOTSARSK_1914 -> "§eТаёжный Стрелок 1914";
+                    default -> "§7Снайпер 1941";
+                };
+                f.setCustomName(Text.literal(aName));
+                f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(f);
+                return f;
+            } else {
+                // CLASS: FAST MELEE RAIDER (Воин / Пехотинец!)
+                f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_MELEE, era == TuvaEra.FRONT_1941, hpBase, dmgBase + 0.5, 0.31);
+                String wName = switch (era) {
+                    case SCYTHIAN -> "§6Кочевник-Грабитель";
+                    case MONGOL -> "§bВоин Каганата";
+                    case BELOTSARSK_1914 -> "§eБандит с Заставы";
+                    default -> "§7Пехотинец 1941";
+                };
+                f.setCustomName(Text.literal(wName));
+                f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(f);
+                return f;
+            }
+        }
+
+        // Eras 5-8 use standard createEraMob (Drones, Imperial Dogs, Cyber-Dogs!)
+        LivingEntity mob = createEraMob(world, era, idx % 2 == 0);
+        if (mob != null) {
+            mob.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+            world.spawnEntity(mob);
+        }
+        return mob;
+    }
+
+    // =========================================================================
+    // ONE-TIME FREE MEAL & ONE-TIME ARMOR CLAIM TRACKING (PER PLAYER, PER ERA!)
+    // =========================================================================
+    public static boolean hasClaimedCafeMeal(MinecraftServer server, ServerPlayerEntity player, TuvaEra era) {
+        if (server == null || player == null) return false;
+        String key = player.getUuidAsString() + ":" + era.index;
+        return CampaignState.get(server).claimedCafeMeals.contains(key);
+    }
+
+    public static boolean tryClaimCafeMeal(MinecraftServer server, ServerPlayerEntity player, TuvaEra era) {
+        if (server == null || player == null) return false;
+        CampaignState state = CampaignState.get(server);
+        String key = player.getUuidAsString() + ":" + era.index;
+        if (state.claimedCafeMeals.contains(key)) {
+            player.sendMessage(Text.literal("§c🍽 Вы уже получили свой бесплатный обед в этом кафе! Загляните в кафе следующей эпохи!"), false);
+            return false;
+        }
+        state.claimedCafeMeals.add(key);
+        state.markDirty();
+        return true;
+    }
+
+    public static boolean tryClaimArmorReward(MinecraftServer server, ServerPlayerEntity player, String rewardKey) {
+        if (server == null || player == null) return false;
+        CampaignState state = CampaignState.get(server);
+        String key = player.getUuidAsString() + ":" + rewardKey;
+        if (state.claimedArmorRewards.contains(key)) {
+            player.sendMessage(Text.literal("§7Эту часть тувинской брони вы уже получили!"), false);
+            return false;
+        }
+        state.claimedArmorRewards.add(key);
+        state.markDirty();
+        return true;
     }
 
 }
