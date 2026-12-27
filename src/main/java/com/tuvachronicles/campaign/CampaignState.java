@@ -22,7 +22,7 @@ public class CampaignState extends PersistentState {
     public boolean shanghaiEnteredBuilding = false;
     public BlockPos homePos = new BlockPos(0, 70, 0);
 
-    // 4 varied side quest slots per era: 0=Relic, 1=Ritual, 2=Resident/Horse/Dog Errand, 3=Cafe Culinary Errand!
+    // 4 verified side quest slots per era: 0=Relic, 1=Ritual, 2=Resident/Horse/Dog Errand, 3=Cafe Culinary Quest
     public final int[] sideQuestProgress = new int[10];
     public final boolean[] sideQuestRewarded = new boolean[10];
     public final boolean[] relicQuestDone = new boolean[10];
@@ -31,6 +31,11 @@ public class CampaignState extends PersistentState {
     public final boolean[] cafeQuestDone = new boolean[10];
     public final boolean[] cafeUnlocked = new boolean[10];
     public final boolean[] horseRideDone = new boolean[10];
+
+    // Multi-stage physical quest states (0 = not started, 1 = accepted / go to waypoint, 2 = physically completed!)
+    public final int[] cafeQuestStage = new int[10];
+    public final int[] errandQuestStage = new int[10];
+
     public final Set<Integer> builtArenas = new HashSet<>();
 
     // Per-player ONE-TIME free meal & armor tracking ("playerUuid:eraIndex")
@@ -42,7 +47,7 @@ public class CampaignState extends PersistentState {
         return overworld.getPersistentStateManager().getOrCreate(
                 CampaignState::fromNbt,
                 CampaignState::new,
-                "tuvachronicles_campaign_state_v6"
+                "tuvachronicles_campaign_state_v7"
         );
     }
 
@@ -57,6 +62,11 @@ public class CampaignState extends PersistentState {
         nbt.putByteArray(key, b);
     }
 
+    private static void readInts(NbtCompound nbt, String key, int[] arr) {
+        int[] src = nbt.getIntArray(key);
+        for (int i = 0; i < Math.min(src.length, arr.length); i++) arr[i] = src[i];
+    }
+
     public static CampaignState fromNbt(NbtCompound nbt) {
         CampaignState s = new CampaignState();
         s.currentEraIndex = nbt.getInt("CurrentEra");
@@ -69,8 +79,9 @@ public class CampaignState extends PersistentState {
         if (nbt.contains("HomeX")) {
             s.homePos = new BlockPos(nbt.getInt("HomeX"), nbt.getInt("HomeY"), nbt.getInt("HomeZ"));
         }
-        int[] sq = nbt.getIntArray("SideQuestProgress");
-        for (int i = 0; i < Math.min(sq.length, s.sideQuestProgress.length); i++) s.sideQuestProgress[i] = sq[i];
+        readInts(nbt, "SideQuestProgress", s.sideQuestProgress);
+        readInts(nbt, "CafeQuestStage", s.cafeQuestStage);
+        readInts(nbt, "ErrandQuestStage", s.errandQuestStage);
         readBools(nbt, "SideQuestRewarded", s.sideQuestRewarded);
         readBools(nbt, "RelicDone", s.relicQuestDone);
         readBools(nbt, "RitualDone", s.ritualQuestDone);
@@ -100,6 +111,8 @@ public class CampaignState extends PersistentState {
         nbt.putInt("HomeY", homePos.getY());
         nbt.putInt("HomeZ", homePos.getZ());
         nbt.putIntArray("SideQuestProgress", sideQuestProgress);
+        nbt.putIntArray("CafeQuestStage", cafeQuestStage);
+        nbt.putIntArray("ErrandQuestStage", errandQuestStage);
         writeBools(nbt, "SideQuestRewarded", sideQuestRewarded);
         writeBools(nbt, "RelicDone", relicQuestDone);
         writeBools(nbt, "RitualDone", ritualQuestDone);
@@ -130,6 +143,8 @@ public class CampaignState extends PersistentState {
         this.claimedArmorRewards.clear();
         for (int i = 0; i < sideQuestProgress.length; i++) {
             sideQuestProgress[i] = 0;
+            cafeQuestStage[i] = 0;
+            errandQuestStage[i] = 0;
             sideQuestRewarded[i] = false;
             relicQuestDone[i] = false;
             ritualQuestDone[i] = false;

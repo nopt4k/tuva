@@ -61,6 +61,7 @@ public class KhoomeiTalismanItem extends Item {
             MinecraftServer server = sp.getServer();
             if (server != null) {
                 if (TuvaEra.fromWorld(sw) == TuvaEra.MONGOL) {
+                    CampaignManager.unlockCafeForEra(server, sp, TuvaEra.MONGOL, "Исполнил Горловое пение Хөөмей");
                     CampaignManager.completeSideQuestSlot(server, sp, TuvaEra.MONGOL, 2, "Исполнил Горловое пение Хөөмей");
                 }
                 for (ServerPlayerEntity teammate : server.getPlayerManager().getPlayerList()) {

@@ -146,6 +146,7 @@ public class ArenaBuilder {
         buildTimberCabin(world, ox + 16, oy, oz + 18, 7, 7, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, false);
         buildCafeCabin(world, ox - 15, oy, oz + 3, "§6§l☕ ЧАЙНАЯ «СТЕПНОЙ ОЧАГ» ☕");
         buildVillageWell(world, ox, oy, oz + 13);
+        spawnLabel(world, ox + 0.5, oy + 3.4, oz + 13.5, "§b✦ КОЛОДЕЦ ДЕРЕВНИ (Квест Чайной) ✦");
 
         // Pond & footbridge
         for (int dx = -24; dx <= -16; dx++) {
@@ -263,6 +264,12 @@ public class ArenaBuilder {
                 new ItemStack(ModItems.SCYTHIAN_BOW, 3), new ItemStack(ModItems.NOMAD_SABER, 3),
                 new ItemStack(Items.ARROW, 64), new ItemStack(Items.SHIELD, 3), new ItemStack(ModItems.TUVA_TEA, 3));
         placeSingleRelicChest(world, new BlockPos(kx, y + 4, kz + 2), ModItems.SCYTHIAN_GOLD, ModItems.TUVA_BOORZAK);
+        // Physical Cafe Quest Marker: Steppe Herb Basket by the Yenisei Bridge (-25, y, 0)
+        set(world, -25, y, 0, Blocks.HAY_BLOCK);
+        set(world, -25, y + 1, 0, Blocks.LANTERN);
+        set(world, -24, y, 0, Blocks.POPPY);
+        set(world, -26, y, 0, Blocks.DANDELION);
+        spawnLabel(world, -24.5, y + 2.5, 0.5, "§a✦ СТЕПНОЙ ЧАБРЕЦ (Квест Трапезной) ✦");
 
         // Era-Specific Scythian Skins (1=Elder, 2=Warlord, 3=Nomad Cook, 4=Citizen/Herder)
         spawnStoryNpc(world, 3.5,  y, 12.5, 2, "scythian_commander", "§c§lСкифский Воевода §7[ПКМ: Оружие и Волны]");
@@ -316,6 +323,9 @@ public class ArenaBuilder {
 
         buildWatchtower(world, -9, y, 16);
         buildWatchtower(world, 9, y, 16);
+        set(world, 9, y, 14, Blocks.BARREL);
+        set(world, 9, y + 1, 14, Blocks.LANTERN);
+        spawnLabel(world, 9.5, y + 2.5, 14.5, "§e✦ ПОСТ ДОЗОРНЫХ (Квест «Алдын-Шай») ✦");
 
         // Unique Pen #2: Stone-Walled Steppe Horse Paddock + Hitching Rail («Коновязь»)
         buildStonePaddockPen(world, 12, y, -6, EntityType.HORSE, EntityType.GOAT, EntityType.SHEEP, EntityType.SHEEP);
@@ -365,6 +375,7 @@ public class ArenaBuilder {
         fill(world, -31, y, -10, -25, y, -7, Blocks.SPRUCE_PLANKS);
         set(world, -31, y + 1, -10, Blocks.BARREL); set(world, -30, y + 1, -10, Blocks.BARREL);
         set(world, -31, y + 1, -7, Blocks.LANTERN);
+        spawnLabel(world, -30.0, y + 2.8, -9.5, "§e✦ БОЧКИ С ЧАЕМ НА ПРИСТАНИ (Квест Чайной 1914) ✦");
         scatterTrees(world, y, 27, 52, 68, true, false, false, rng); // Thick towering Siberian spruces!
         scatterLushNature(world, 0, y, 4, 50, 22, 3, rng); // Ferns, sweet berries, mushrooms!
 
@@ -487,6 +498,13 @@ public class ArenaBuilder {
         spawnLabel(world, 0.5, y + 4.2, -15.5, "§c§l🔥 ВЕЧНЫЙ КОСТЁР ТНР • ОГНЕННЫЙ ОБЕРЕГ ВОИНОВ 🔥");
 
         placeSingleRelicChest(world, new BlockPos(-12, y, 12), ModItems.FRONTLINE_AMMO, ModItems.MINUSINSK_BAIKAL);
+        // Physical Medic Quest Crate inside Pillbox (-12, y, 10) & Field Kitchen Trench Post (8, y, 15)
+        set(world, -12, y, 10, Blocks.WHITE_WOOL);
+        set(world, -12, y + 1, 10, Blocks.LANTERN);
+        spawnLabel(world, -11.5, y + 2.4, 10.5, "§a✦ АПТЕЧКА В ДОТЕ (Квест Медпалатки) ✦");
+        set(world, 8, y, 15, Blocks.BARREL);
+        set(world, 8, y + 1, 15, Blocks.CAMPFIRE);
+        spawnLabel(world, 8.5, y + 2.5, 15.5, "§e✦ ПОСТ В ОКОПАХ (Квест Полевой Кухни) ✦");
 
         // Era-Specific 1941 Skins (11=Commissar, 12=Medic/Field Cook, 13=Wartime Villager)
         spawnStoryNpc(world, 3.5,  y, 13.5,  11, "commissar_1941", "§c§lКомиссар ТНР 1941 §7[ПКМ: Мосина и Волны]");
@@ -497,101 +515,155 @@ public class ArenaBuilder {
     }
 
     // =========================================================================
-    // ERA V: НАСТОЯЩАЯ УЛИЦА КЫЗЫЛА С 5-ЭТАЖНЫМИ ХРУЩЁВКАМИ (КАК НА ФОТО!), ПАРКОМ И МАШИНАМИ!
+    // ERA V: ОГРОМНЫЙ РАЙОН КЫЗЫЛА (8 ХРУЩЁВОК, ТЕАТР, ТЦ, 2 ПЕРЕКРЁСТКА, НАБЕРЕЖНАЯ ЕНИСЕЯ, АВТОБУС И МАШИНЫ!)
     // =========================================================================
     private static void buildModernKyzylEra(ServerWorld world, int y) {
         Random rng = new Random(5005);
-        // Distant Mount Dogee ridge & Yenisei river embankment on the far west!
-        buildTuvanMountains(world, y, 64, 78, Blocks.STONE, Blocks.GRASS_BLOCK, Blocks.WHITE_CONCRETE, rng);
-        buildYeniseiRiver(world, y, -40, -48, 52, Blocks.SAND, Blocks.STONE_BRICKS, 6);
+        // Distant Sayan & Mount Dogee ridge framing the huge city district!
+        buildTuvanMountains(world, y, 82, 96, Blocks.STONE, Blocks.GRASS_BLOCK, Blocks.WHITE_CONCRETE, rng);
+        buildYeniseiRiver(world, y, -54, -70, 68, Blocks.SAND, Blocks.STONE_BRICKS, -38);
+        // Second stone river bridge at z = 8 leading to the riverside promenade!
+        for (int z = 7; z <= 9; z++) {
+            int cx = -54 + (int) Math.round(Math.sin(z * 0.11) * 3.5);
+            for (int dx = -4; dx <= 4; dx++) {
+                set(world, cx + dx, y, z, Blocks.STONE_BRICKS);
+                if (z != 8 && (Math.abs(dx) == 4 || dx == 0)) {
+                    set(world, cx + dx, y + 1, z, Blocks.COBBLESTONE_WALL);
+                    if (dx == 0) set(world, cx + dx, y + 2, z, Blocks.LANTERN);
+                }
+            }
+        }
 
-        // TRUE MODERN URBAN AVENUE + SIDE CROSS-STREET + PAVED SIDEWALKS & CURBS!
-        fill(world, -34, y - 1, -44, 34, y - 1, 24, Blocks.SMOOTH_STONE);      // Wide concrete sidewalks & courtyards
-        fill(world, -8,  y - 1, -44, 8,  y - 1, 48, Blocks.GRAY_CONCRETE);     // 4-Lane Asphalt Main Street!
-        fill(world, -34, y - 1, -20, 34, y - 1, -12, Blocks.GRAY_CONCRETE);    // Cross-Street Avenue!
-        // Raised concrete curbs along main street
-        for (int z = -42; z <= 22; z++) {
-            if (z >= -20 && z <= -12) continue;
-            set(world, -9, y - 1, z, Blocks.POLISHED_ANDESITE);
-            set(world,  9, y - 1, z, Blocks.POLISHED_ANDESITE);
+        // MASSIVE URBAN PAVED FOOTPRINT (-48..54 X, -66..36 Z) + 4-LANE MAIN PROSPEKT + TWO CROSS-AVENUES!
+        fill(world, -48, y - 1, -66, 54, y - 1, 36, Blocks.SMOOTH_STONE);       // Wide sidewalks, parks & courtyards
+        fill(world, -8,  y - 1, -66, 8,  y - 1, 64, Blocks.GRAY_CONCRETE);      // Long 4-Lane Main Kyzyl Prospekt!
+        fill(world, -48, y - 1, -42, 54, y - 1, -34, Blocks.GRAY_CONCRETE);     // North Cross-Avenue!
+        fill(world, -48, y - 1, -14, 54, y - 1, -6,  Blocks.GRAY_CONCRETE);     // Central Cross-Avenue!
+
+        // Concrete curbs & dashed road lines along the entire avenue
+        for (int z = -64; z <= 60; z++) {
+            boolean inCross = (z >= -42 && z <= -34) || (z >= -14 && z <= -6);
+            if (!inCross) {
+                set(world, -9, y - 1, z, Blocks.POLISHED_ANDESITE);
+                set(world,  9, y - 1, z, Blocks.POLISHED_ANDESITE);
+                if ((z & 3) < 2) set(world, 0, y - 1, z, Blocks.WHITE_CONCRETE);
+            }
         }
-        // Crisp white road dashes & zebra crosswalks!
-        for (int z = -42; z <= 44; z += 4) {
-            if (z >= -21 && z <= -11) continue;
-            set(world, 0, y - 1, z, Blocks.WHITE_CONCRETE);
-            set(world, 0, y - 1, z + 1, Blocks.WHITE_CONCRETE);
+        // Horizontal cross-street dashed lines
+        for (int x = -46; x <= 52; x += 4) {
+            if (x >= -9 && x <= 9) continue;
+            set(world, x, y - 1, -38, Blocks.WHITE_CONCRETE); set(world, x + 1, y - 1, -38, Blocks.WHITE_CONCRETE);
+            set(world, x, y - 1, -10, Blocks.WHITE_CONCRETE); set(world, x + 1, y - 1, -10, Blocks.WHITE_CONCRETE);
         }
+        // Zebra Crosswalks at intersections & southern square
         for (int x = -7; x <= 7; x += 2) {
-            fill(world, x, y - 1, -10, x, y - 1, -8, Blocks.WHITE_CONCRETE);
-            fill(world, x, y - 1,  12, x, y - 1, 14, Blocks.WHITE_CONCRETE);
+            fill(world, x, y - 1, -45, x, y - 1, -43, Blocks.WHITE_CONCRETE);
+            fill(world, x, y - 1, -33, x, y - 1, -31, Blocks.WHITE_CONCRETE);
+            fill(world, x, y - 1, -17, x, y - 1, -15, Blocks.WHITE_CONCRETE);
+            fill(world, x, y - 1,  -5, x, y - 1,  -3, Blocks.WHITE_CONCRETE);
+            fill(world, x, y - 1,  20, x, y - 1,  22, Blocks.WHITE_CONCRETE);
         }
-        // Green urban lawn strips, flowerbeds, benches & birch/oak street trees along sidewalks!
-        for (int z = -40; z <= 18; z += 10) {
-            if (z >= -22 && z <= -10) continue;
+
+        // Streetlights, traffic lights, green boulevard lawns & flowers!
+        for (int z = -62; z <= 32; z += 12) {
+            if ((z >= -44 && z <= -32) || (z >= -16 && z <= -4)) continue;
             buildStreetLamp(world, -10, y, z, true);
             buildStreetLamp(world,  10, y, z, false);
-            // Green flowerbed lawn strip by the Khrushchyovkas!
             fill(world, -13, y - 1, z - 2, -11, y - 1, z + 2, Blocks.GRASS_BLOCK);
             fill(world,  11, y - 1, z - 2,  13, y - 1, z + 2, Blocks.GRASS_BLOCK);
-            set(world, -12, y, z, (z % 20 == 0) ? Blocks.POPPY : Blocks.DANDELION);
-            set(world,  12, y, z, (z % 20 == 0) ? Blocks.OXEYE_DAISY : Blocks.POPPY);
+            set(world, -12, y, z, (z % 24 == 0) ? Blocks.POPPY : Blocks.DANDELION);
+            set(world,  12, y, z, (z % 24 == 0) ? Blocks.OXEYE_DAISY : Blocks.POPPY);
         }
-        // Lush urban courtyard trees (like the green trees right outside the Khrushchyovka photo!)
-        int[][] cityTrees = {{-12,-32},{12,-32},{-12,-4},{12,-4},{-28,-28},{28,-28},{-28,16},{28,18},{-12,18},{12,18}};
+
+        // Lush Courtyard Birch & Oak Trees across the entire microdistrict!
+        int[][] cityTrees = {
+                {-12,-54},{12,-54},{-32,-54},{32,-54},{-12,-28},{12,-28},
+                {-12,2},{12,2},{-32,-2},{32,-2},{-12,26},{12,26},
+                {-42,-28},{46,-28},{-42,22},{46,22},{-32,26},{32,26}
+        };
         for (int i = 0; i < cityTrees.length; i++) {
             if (i % 2 == 0) buildOakTree(world, cityTrees[i][0], y, cityTrees[i][1], 6);
             else buildBirchTree(world, cityTrees[i][0], y, cityTrees[i][1], 6);
         }
 
-        // 4 AUTHENTIC 5-STORY KHRUSHCHYOVKAS (EXACTLY LIKE THE PHOTO: Red-terracotta end wall + white panel seams + yellow/ochre facade + green glazed balconies!)
-        buildKhrushchyovka(world, -23, y, -32, true,  Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
-        buildKhrushchyovka(world,  23, y, -32, false, Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
-        buildKhrushchyovka(world, -23, y, -4,  true,  Blocks.SANDSTONE,         Blocks.TERRACOTTA);
-        buildKhrushchyovka(world,  23, y, -4,  false, Blocks.YELLOW_TERRACOTTA, Blocks.BRICKS);
+        // 8 AUTHENTIC 5-STORY KHRUSHCHYOVKAS (EXACTLY LIKE THE PHOTO!) forming 4 full residential blocks!
+        buildKhrushchyovka(world, -23, y, -54, true,  Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
+        buildKhrushchyovka(world,  23, y, -54, false, Blocks.SANDSTONE,         Blocks.TERRACOTTA);
+        buildKhrushchyovka(world, -40, y, -54, true,  Blocks.YELLOW_TERRACOTTA, Blocks.BRICKS);
+        buildKhrushchyovka(world,  42, y, -54, false, Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
 
-        // 2 MORE MODERN KYZYL CITY BUILDINGS DOWN THE STREET (Total 8 large buildings!)
-        buildModernCityBlock(world, -24, y, 16, 12, 13, 10, Blocks.LIGHT_GRAY_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE);
-        buildModernCityBlock(world,  25, y, 17, 12, 12, 10, Blocks.WHITE_CONCRETE,      Blocks.ORANGE_TERRACOTTA);
+        buildKhrushchyovka(world, -23, y, -26, true,  Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
+        buildKhrushchyovka(world,  23, y, -26, false, Blocks.SANDSTONE,         Blocks.TERRACOTTA);
+        buildKhrushchyovka(world, -23, y,  24, true,  Blocks.YELLOW_TERRACOTTA, Blocks.BRICKS);
+        buildKhrushchyovka(world,  23, y,  24, false, Blocks.YELLOW_TERRACOTTA, Blocks.TERRACOTTA);
 
-        // IMPORTANT FURNISHED BUILDING #1: Кафе «Тос-Карак» (Urban Brick & Glass Cafe on the Boulevard!)
-        buildModernCafe(world, 16, y, 8, "§6§l🥟 КАФЕ «ТОС-КАРАК» (БУУЗЫ И ШАЙ) 🥟", Blocks.RED_TERRACOTTA, Blocks.YELLOW_CONCRETE);
+        // Physical Cafe Quest Marker right at Khrushchyovka Porch №1 (-17, y, -26)!
+        spawnLabel(world, -16.5, y + 3.2, -25.5, "§6✦ ПОДЪЕЗД №1 (Доставка бууз «Тос-Карак») ✦");
 
-        // IMPORTANT FURNISHED BUILDING #2: Ларёк «Напитки из Минусинска» on the west sidewalk!
-        fill(world, -17, y, 6, -11, y + 3, 12, Blocks.BLUE_CONCRETE);
-        fill(world, -16, y, 7, -12, y + 2, 11, Blocks.AIR);
-        fill(world, -11, y + 1, 7, -11, y + 2, 11, Blocks.GLASS);
-        fill(world, -17, y + 4, 6, -11, y + 4, 12, Blocks.YELLOW_CONCRETE);
-        set(world, -14, y + 2, 9, Blocks.SEA_LANTERN);
-        spawnLabel(world, -14.0, y + 5.3, 9.0, "§e§l🥤 ЛАРЁК: НАПИТКИ ИЗ МИНУСИНСКА 🥤");
-
-        // Golden «Центр Азии» Obelisk Square on the Riverside Esplanade (-30, y, 6)!
-        fill(world, -33, y, 3, -27, y, 9, Blocks.QUARTZ_BLOCK);
-        fill(world, -32, y + 1, 4, -28, y + 1, 8, Blocks.GOLD_BLOCK);
-        for (int h = 2; h <= 14; h++) {
-            set(world, -30, y + h, 6, Blocks.GOLD_BLOCK);
-            if (h < 8) { set(world, -31, y + h, 6, Blocks.QUARTZ_PILLAR); set(world, -29, y + h, 6, Blocks.QUARTZ_PILLAR); }
+        // 4 ADDITIONAL MAJOR KYZYL CITY LANDMARKS (Theatre, Shopping Mall & 2 Tall Apartment Blocks)!
+        // 1) National Tuva Theatre / Palace of Culture (White columns & terracotta/gold roof at -40, y, -24)
+        buildModernCityBlock(world, -40, y, -24, 14, 14, 14, Blocks.QUARTZ_BLOCK, Blocks.RED_TERRACOTTA);
+        for (int z = -29; z <= -19; z += 2) {
+            for (int h = 0; h < 10; h++) set(world, -32, y + h, z, Blocks.QUARTZ_PILLAR);
         }
-        set(world, -30, y + 15, 6, Blocks.SEA_LANTERN);
-        spawnLabel(world, -29.5, y + 16.5, 6.5, "§6§l★ ОБЕЛИСК «ЦЕНТР АЗИИ» — НАБЕРЕЖНАЯ КЫЗЫЛА ★");
+        spawnLabel(world, -39.5, y + 16.0, -23.5, "§e§l🎭 НАЦИОНАЛЬНЫЙ ТЕАТР ТЫВЫ 🎭");
 
-        // SLEEK LOW-PROFILE CARS (Only 2 blocks tall, stair windshields + slabs — clean & realistic!)
-        buildSleekStreetCar(world, -5, y, -26, Blocks.WHITE_CONCRETE,  Blocks.QUARTZ_STAIRS,   Blocks.QUARTZ_SLAB,   true);
-        buildSleekStreetCar(world,  5, y, -24, Blocks.YELLOW_CONCRETE, Blocks.SANDSTONE_STAIRS,Blocks.SANDSTONE_SLAB,false);
-        buildSleekStreetCar(world, -5, y,   2, Blocks.BLUE_CONCRETE,   Blocks.WARPED_STAIRS,   Blocks.WARPED_SLAB,   true);
-        buildSleekStreetCar(world,  5, y, -36, Blocks.RED_CONCRETE,    Blocks.BRICK_STAIRS,    Blocks.BRICK_SLAB,    false);
+        // 2) Shopping Center «Кызыл-Плаза» (Glass & modern concrete mall at 42, y, -24)
+        buildModernCityBlock(world, 42, y, -24, 16, 15, 16, Blocks.LIGHT_GRAY_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE);
+        spawnLabel(world, 42.5, y + 17.0, -23.5, "§b§l🏬 ТЦ «КЫЗЫЛ-ПЛАЗА» 🏬");
 
-        // Unique Pen #5: Urban Iron-Fenced Dog-Walking Park («Площадка для выгула собак»)!
-        buildUrbanDogParkPen(world, 29, y, 7, EntityType.WOLF, EntityType.CAT, EntityType.WOLF);
+        // 3-4) Two 7-story modern apartment towers at far corners
+        buildModernCityBlock(world, -42, y, 25, 12, 20, 12, Blocks.WHITE_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE);
+        buildModernCityBlock(world,  42, y, 25, 12, 20, 12, Blocks.LIGHT_GRAY_CONCRETE, Blocks.ORANGE_TERRACOTTA);
 
-        // Ritual «Обряд Белой Пищи (Ак Чем)» near the river obelisk (-22, y, 6)
-        fill(world, -24, y, 4, -20, y, 8, Blocks.QUARTZ_BLOCK);
-        set(world, -22, y + 1, 6, Blocks.CAULDRON);
-        set(world, -24, y + 1, 4, Blocks.LIGHT_BLUE_BANNER); set(world, -20, y + 1, 8, Blocks.WHITE_BANNER);
-        spawnLabel(world, -21.5, y + 3.8, 6.5, "§b§l🥛 НАБЕРЕЖНАЯ • ОБРЯД «АК ЧЕМ» 🥛");
+        // Furnished Кафе «Тос-Карак» (18, y, 6) & Ларёк «Минусинск» (-16, y, 8)
+        buildModernCafe(world, 18, y, 6, "§6§l🥟 КАФЕ «ТОС-КАРАК» (БУУЗЫ И ШАЙ) 🥟", Blocks.RED_TERRACOTTA, Blocks.YELLOW_CONCRETE);
 
-        // 4 Friendly Talking Sentient Tuva Dogs hanging out on the Kyzyl Street!
-        int[][] dogSpots = {{-6, -2}, {6, -2}, {-6, 8}, {6, 8}};
-        String[] dogNames = {"§eПёс-Философ", "§eСтарший Пёс Кызыла", "§eПёс-Экономист", "§eУчёный Пёс Тывы"};
+        fill(world, -19, y, 5, -13, y + 3, 11, Blocks.BLUE_CONCRETE);
+        fill(world, -18, y, 6, -14, y + 2, 10, Blocks.AIR);
+        fill(world, -13, y + 1, 6, -13, y + 2, 10, Blocks.GLASS);
+        fill(world, -19, y + 4, 5, -13, y + 4, 11, Blocks.YELLOW_CONCRETE);
+        set(world, -16, y + 2, 8, Blocks.SEA_LANTERN);
+        spawnLabel(world, -16.0, y + 5.3, 8.0, "§e§l🥤 ЛАРЁК: НАПИТКИ ИЗ МИНУСИНСКА 🥤");
+
+        // Bus Stop Shelter + Sleek City Bus parked along the boulevard!
+        fill(world, -11, y, -2, -10, y + 3, 2, Blocks.LIGHT_BLUE_STAINED_GLASS);
+        fill(world, -11, y + 3, -2, -9, y + 3, 2, Blocks.BLUE_CONCRETE);
+        set(world, -10, y, 0, Blocks.OAK_STAIRS);
+        buildCityBus(world, -5, y, 0);
+
+        // GRAND RIVERSIDE «ЦЕНТР АЗИИ» OBELISK PLAZA on the Western Embankment (-40, y, 8)!
+        fill(world, -45, y - 1, 2, -35, y - 1, 14, Blocks.POLISHED_ANDESITE);
+        fill(world, -43, y, 5, -37, y, 11, Blocks.QUARTZ_BLOCK);
+        fill(world, -42, y + 1, 6, -38, y + 1, 10, Blocks.GOLD_BLOCK);
+        for (int h = 2; h <= 16; h++) {
+            set(world, -40, y + h, 8, Blocks.GOLD_BLOCK);
+            if (h < 9) { set(world, -41, y + h, 8, Blocks.QUARTZ_PILLAR); set(world, -39, y + h, 8, Blocks.QUARTZ_PILLAR); }
+        }
+        set(world, -40, y + 17, 8, Blocks.SEA_LANTERN);
+        spawnLabel(world, -39.5, y + 18.6, 8.5, "§6§l★ ОБЕЛИСК «ЦЕНТР АЗИИ» — НАБЕРЕЖНАЯ ЕНИСЕЯ ★");
+
+        // Ritual «Обряд Белой Пищи (Ак Чем)» on the Embankment Plaza (-30, y, 8)
+        fill(world, -32, y, 6, -28, y, 10, Blocks.QUARTZ_BLOCK);
+        set(world, -30, y + 1, 8, Blocks.CAULDRON);
+        set(world, -32, y + 1, 6, Blocks.LIGHT_BLUE_BANNER); set(world, -28, y + 1, 10, Blocks.WHITE_BANNER);
+        spawnLabel(world, -29.5, y + 3.8, 8.5, "§b§l🥛 НАБЕРЕЖНАЯ • ОБРЯД «АК ЧЕМ» 🥛");
+
+        // 7 SLEEK LOW-PROFILE CARS ALONG THE HUGE KYZYL PROSPEKT!
+        buildSleekStreetCar(world, -5, y, -54, Blocks.WHITE_CONCRETE,  Blocks.QUARTZ_STAIRS,    Blocks.QUARTZ_SLAB,    true);
+        buildSleekStreetCar(world,  5, y, -48, Blocks.YELLOW_CONCRETE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB, false);
+        buildSleekStreetCar(world, -5, y, -26, Blocks.BLUE_CONCRETE,   Blocks.WARPED_STAIRS,    Blocks.WARPED_SLAB,    true);
+        buildSleekStreetCar(world,  5, y, -22, Blocks.RED_CONCRETE,    Blocks.BRICK_STAIRS,     Blocks.BRICK_SLAB,     false);
+        buildSleekStreetCar(world,  5, y,   8, Blocks.WHITE_CONCRETE,  Blocks.QUARTZ_STAIRS,    Blocks.QUARTZ_SLAB,    false);
+        buildSleekStreetCar(world, -5, y,  18, Blocks.YELLOW_CONCRETE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB, true);
+        buildSleekStreetCar(world,  5, y,  28, Blocks.BLUE_CONCRETE,   Blocks.WARPED_STAIRS,    Blocks.WARPED_SLAB,    false);
+
+        // Expanded Urban Dog-Walking Park (36, y, 8)
+        buildUrbanDogParkPen(world, 36, y, 8, EntityType.WOLF, EntityType.CAT, EntityType.WOLF, EntityType.CAT);
+
+        // 6 Friendly Talking Sentient Tuva Dogs across Kyzyl!
+        int[][] dogSpots = {{-6, -2}, {6, -2}, {-6, 10}, {6, 10}, {-34, 8}, {28, 6}};
+        String[] dogNames = {"§eПёс-Философ", "§eСтарший Пёс Кызыла", "§eПёс-Экономист", "§eУчёный Пёс Тывы", "§eПёс-Поэт Енисея", "§eПёс-Урбанист"};
         for (int i = 0; i < dogSpots.length; i++) {
             BipedalDogEntity dog = ModEntities.BIPEDAL_DOG.create(world);
             if (dog != null) {
@@ -604,77 +676,103 @@ public class ArenaBuilder {
             }
         }
 
-        placeSingleRelicChest(world, new BlockPos(-12, y, -16), ModItems.TUVA_SHAWARMA, ModItems.MINUSINSK_TARKHUN);
+        placeSingleRelicChest(world, new BlockPos(-36, y, -16), ModItems.TUVA_SHAWARMA, ModItems.MINUSINSK_TARKHUN);
 
-        // Era-Specific Modern Kyzyl Skins (14=Officer, 15=Chef, 16=Vendor, 17=Modern Street Citizens, 23=Elder/Lama)
-        spawnStoryNpc(world, 4.0,   y, 16.0, 14, "kyzyl_commander",  "§c§lОфицер Обороны Кызыла §7[ПКМ: Волны]");
-        spawnStoryNpc(world, -10.0, y, 9.0,  16, "minusinsk_vendor", "§b§lПродавец «Минусинск» §7[ПКМ: Напитки]");
-        spawnStoryNpc(world, 10.5,  y, 8.0,  15, "kyzyl_cafe_chef",  "§6§lШеф «Тос-Карак» §7[ПКМ: Буузы и Квесты]");
-        spawnStoryNpc(world, -22.0, y, 9.5,  23, "kyzyl_elder",      "§6§lХранитель Центра Азии §7[ПКМ: Обряд]");
-        spawnEraCitizens(world, y, 17, "ambient_kyzyl", new double[][]{{-10,-26},{10,-26},{-10,-6},{10,-6},{-10,2},{10,2}}, "§fЖитель Кызыла");
+        spawnStoryNpc(world, 4.0,   y, 26.0, 14, "kyzyl_commander",  "§c§lОфицер Обороны Кызыла §7[ПКМ: Волны]");
+        spawnStoryNpc(world, -11.5, y, 8.0,  16, "minusinsk_vendor", "§b§lПродавец «Минусинск» §7[ПКМ: Напитки]");
+        spawnStoryNpc(world, 12.5,  y, 6.0,  15, "kyzyl_cafe_chef",  "§6§lШеф «Тос-Карак» §7[ПКМ: Буузы и Квесты]");
+        spawnStoryNpc(world, -29.5, y, 11.5, 23, "kyzyl_elder",      "§6§lХранитель Центра Азии §7[ПКМ: Обряд]");
+        spawnEraCitizens(world, y, 17, "ambient_kyzyl", new double[][]{
+                {-10,-52},{10,-52},{-10,-30},{10,-30},{-10,-16},{10,-16},
+                {-10,4},{10,4},{-30,-20},{30,-20},{-10,18},{10,18}
+        }, "§fЖитель Кызыла");
     }
 
     // =========================================================================
-    // ERA VI: ВЕЛИКАЯ ИМПЕРИЯ ПСОВ — МОЩНЫЙ НЕО-ИМПЕРСКИЙ МЕГАПОЛИС (ВЫСОТКИ, МИНИСТЕРСТВА, ПРОСПЕКТ!)
+    // ERA VI: ОГРОМНЫЙ НЕО-ИМПЕРСКИЙ МЕГАПОЛИС (10 НЕБОСКРЁБОВ, СЕНАТ, 2 ТРИУМФАЛЬНЫЕ АРКИ, 6 ЛИМУЗИНОВ!)
     // =========================================================================
     private static void buildDogEmpireEra(ServerWorld world, int y) {
         Random rng = new Random(6006);
-        buildTuvanMountains(world, y, 64, 78, Blocks.RED_SANDSTONE, Blocks.GOLD_ORE, Blocks.GOLD_BLOCK, rng);
-        buildYeniseiRiver(world, y, -40, -48, 52, Blocks.GOLD_BLOCK, Blocks.QUARTZ_BLOCK, 0);
+        buildTuvanMountains(world, y, 84, 98, Blocks.RED_SANDSTONE, Blocks.GOLD_ORE, Blocks.GOLD_BLOCK, rng);
+        buildYeniseiRiver(world, y, -54, -70, 68, Blocks.GOLD_BLOCK, Blocks.QUARTZ_BLOCK, -38);
+        for (int z = 7; z <= 9; z++) {
+            int cx = -54 + (int) Math.round(Math.sin(z * 0.11) * 3.5);
+            for (int dx = -4; dx <= 4; dx++) set(world, cx + dx, y, z, Blocks.QUARTZ_BLOCK);
+        }
 
-        // GRAND IMPERIAL METROPOLIS BOULEVARD (Polished Quartz & Obsidian Avenue + Gold Central Median!)
-        fill(world, -34, y - 1, -44, 34, y - 1, 24, Blocks.POLISHED_DIORITE);
-        fill(world, -9,  y - 1, -44, 9,  y - 1, 48, Blocks.POLISHED_BLACKSTONE);
-        fill(world, -1,  y - 1, -42, 1,  y - 1, 18, Blocks.GOLD_BLOCK);       // Golden avenue divider
-        fill(world, -34, y - 1, -18, 34, y - 1, -12, Blocks.POLISHED_BLACKSTONE); // Imperial Cross-Boulevard!
+        // MASSIVE MARBLE & OBSIDIAN IMPERIAL METROPOLIS (-48..54 X, -66..36 Z)
+        fill(world, -48, y - 1, -66, 54, y - 1, 36, Blocks.POLISHED_DIORITE);
+        fill(world, -9,  y - 1, -66, 9,  y - 1, 64, Blocks.POLISHED_BLACKSTONE);
+        fill(world, -1,  y - 1, -64, 1,  y - 1, 30, Blocks.GOLD_BLOCK);
+        fill(world, -48, y - 1, -42, 54, y - 1, -34, Blocks.POLISHED_BLACKSTONE);
+        fill(world, -48, y - 1, -14, 54, y - 1, -6,  Blocks.POLISHED_BLACKSTONE);
 
-        // Grand Triumphal Imperial Arch spanning over the Avenue at z = -22!
-        fill(world, -10, y, -23, -8, y + 10, -21, Blocks.QUARTZ_PILLAR);
-        fill(world,   8, y, -23, 10, y + 10, -21, Blocks.QUARTZ_PILLAR);
-        fill(world, -11, y + 10, -24, 11, y + 12, -20, Blocks.GOLD_BLOCK);
-        fill(world, -9,  y + 13, -23,  9, y + 13, -21, Blocks.RED_CONCRETE);
-        set(world, 0, y + 14, -22, Blocks.SEA_LANTERN);
+        // TWO GRAND TRIUMPHAL IMPERIAL ARCHES spanning over the Prospekt!
+        for (int az : new int[]{-46, -18}) {
+            fill(world, -11, y, az - 1, -9, y + 11, az + 1, Blocks.QUARTZ_PILLAR);
+            fill(world,   9, y, az - 1, 11, y + 11, az + 1, Blocks.QUARTZ_PILLAR);
+            fill(world, -12, y + 11, az - 2, 12, y + 13, az + 2, Blocks.GOLD_BLOCK);
+            fill(world, -10, y + 14, az - 1, 10, y + 14, az + 1, Blocks.RED_CONCRETE);
+            set(world, 0, y + 15, az, Blocks.SEA_LANTERN);
+        }
+        // Physical Cafe Quest Post right under the Northern Triumphal Arch (0, y, -46)!
+        set(world, 0, y, -46, Blocks.GOLD_BLOCK);
+        set(world, 0, y + 1, -46, Blocks.SEA_LANTERN);
+        spawnLabel(world, 0.5, y + 2.8, -45.5, "§6✦ ТРИУМФАЛЬНАЯ АРКА (Квест «Царского Пира») ✦");
 
-        // Ornamental street lanterns & manicured boulevard trees
-        for (int z = -38; z <= 16; z += 12) {
-            if (z >= -24 && z <= -10) continue;
+        // Golden boulevard lanterns & trees along the huge avenue
+        for (int z = -62; z <= 30; z += 12) {
+            if ((z >= -48 && z <= -32) || (z >= -20 && z <= -4)) continue;
             set(world, -10, y, z, Blocks.GOLD_BLOCK); set(world, -10, y + 1, z, Blocks.QUARTZ_PILLAR);
             set(world, -10, y + 2, z, Blocks.QUARTZ_PILLAR); set(world, -10, y + 3, z, Blocks.SEA_LANTERN);
             set(world,  10, y, z, Blocks.GOLD_BLOCK); set(world,  10, y + 1, z, Blocks.QUARTZ_PILLAR);
             set(world,  10, y + 2, z, Blocks.QUARTZ_PILLAR); set(world,  10, y + 3, z, Blocks.SEA_LANTERN);
         }
-        for (int[] t : new int[][]{{-12,-34},{12,-34},{-12,-4},{12,-4},{-12,14},{12,14}}) {
+        for (int[] t : new int[][]{{-12,-56},{12,-56},{-12,-28},{12,-28},{-12,2},{12,2},{-12,24},{12,24}}) {
             buildBirchTree(world, t[0], y, t[1], 6);
         }
 
-        // 7 MONUMENTAL NEO-IMPERIAL CITY BUILDINGS (Art-Deco Marble & Gold Skyscrapers / Ministries — ZERO medieval pavilions!)
-        buildImperialSkyscraper(world, -23, y, -32, 14, 24, 12, Blocks.QUARTZ_BLOCK,    Blocks.GOLD_BLOCK,   Blocks.RED_CONCRETE);
-        buildImperialSkyscraper(world,  23, y, -32, 14, 26, 12, Blocks.QUARTZ_BLOCK,    Blocks.GOLD_BLOCK,   Blocks.BLUE_CONCRETE);
-        buildImperialSkyscraper(world, -23, y, -4,  14, 20, 12, Blocks.SMOOTH_QUARTZ,   Blocks.GOLD_BLOCK,   Blocks.RED_TERRACOTTA);
-        buildImperialSkyscraper(world,  23, y, -4,  14, 22, 12, Blocks.POLISHED_DIORITE,Blocks.GOLD_BLOCK,   Blocks.RED_CONCRETE);
-        buildImperialSkyscraper(world, -24, y, 16,  12, 18, 10, Blocks.QUARTZ_BLOCK,    Blocks.GOLD_BLOCK,   Blocks.YELLOW_CONCRETE);
-        buildImperialSkyscraper(world,  24, y, 17,  12, 18, 10, Blocks.SMOOTH_QUARTZ,   Blocks.GOLD_BLOCK,   Blocks.RED_CONCRETE);
+        // 10 MONUMENTAL NEO-IMPERIAL ART-DECO SKYSCRAPERS & MINISTRIES!
+        buildImperialSkyscraper(world, -23, y, -56, 14, 30, 12, Blocks.QUARTZ_BLOCK,     Blocks.GOLD_BLOCK, Blocks.RED_CONCRETE);
+        buildImperialSkyscraper(world,  23, y, -56, 14, 32, 12, Blocks.QUARTZ_BLOCK,     Blocks.GOLD_BLOCK, Blocks.BLUE_CONCRETE);
+        buildImperialSkyscraper(world, -42, y, -56, 14, 24, 12, Blocks.SMOOTH_QUARTZ,    Blocks.GOLD_BLOCK, Blocks.RED_TERRACOTTA);
+        buildImperialSkyscraper(world,  42, y, -56, 14, 26, 12, Blocks.POLISHED_DIORITE, Blocks.GOLD_BLOCK, Blocks.RED_CONCRETE);
 
-        // Furnished Grand Imperial Cafe «Царский Пир» right on the boulevard!
-        buildModernCafe(world, 15, y, 8, "§6§l👑 ИМПЕРСКОЕ КАФЕ «ЦАРСКИЙ ПИР» 👑", Blocks.QUARTZ_BLOCK, Blocks.GOLD_BLOCK);
+        buildImperialSkyscraper(world, -23, y, -26, 14, 24, 12, Blocks.SMOOTH_QUARTZ,    Blocks.GOLD_BLOCK, Blocks.RED_CONCRETE);
+        buildImperialSkyscraper(world,  23, y, -26, 14, 28, 12, Blocks.QUARTZ_BLOCK,     Blocks.GOLD_BLOCK, Blocks.BLUE_CONCRETE);
+        buildImperialSkyscraper(world,  42, y, -26, 14, 22, 12, Blocks.POLISHED_DIORITE, Blocks.GOLD_BLOCK, Blocks.YELLOW_CONCRETE);
 
-        // SLEEK HOVERING GOLDEN IMPERIAL LIMOS (Low-profile aerodynamic stair/slab craft!)
-        buildSleekHoverCar(world, -5, y + 6,  -30, Blocks.GOLD_BLOCK,   Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.SEA_LANTERN, true);
-        buildSleekHoverCar(world,  5, y + 8,   -6, Blocks.RED_CONCRETE, Blocks.QUARTZ_STAIRS, Blocks.GOLD_BLOCK,  Blocks.SEA_LANTERN, false);
-        buildSleekHoverCar(world, -5, y + 10,  10, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.GLOWSTONE,   true);
+        buildImperialSkyscraper(world, -23, y,  24, 14, 22, 12, Blocks.QUARTZ_BLOCK,     Blocks.GOLD_BLOCK, Blocks.RED_CONCRETE);
+        buildImperialSkyscraper(world,  23, y,  24, 14, 24, 12, Blocks.SMOOTH_QUARTZ,    Blocks.GOLD_BLOCK, Blocks.BLUE_CONCRETE);
+        buildImperialSkyscraper(world,  42, y,  24, 14, 20, 12, Blocks.QUARTZ_BLOCK,     Blocks.GOLD_BLOCK, Blocks.RED_TERRACOTTA);
 
-        // Unique Pen #6: Ornate Quartz & Gold Royal Menagerie Courtyard
-        buildRoyalMenageriePen(world, -28, y, -16, EntityType.HORSE, EntityType.LLAMA, EntityType.SHEEP);
+        // GRAND IMPERIAL SENATE PALACE with Golden Dome on the Western Plaza (-42, y, -24)!
+        buildImperialSkyscraper(world, -42, y, -24, 16, 18, 16, Blocks.QUARTZ_BLOCK, Blocks.GOLD_BLOCK, Blocks.GOLD_BLOCK);
+        spawnLabel(world, -41.5, y + 23.0, -23.5, "§6§l🏛 ИМПЕРСКИЙ СЕНАТ ВЕЛИКОЙ ТЫВЫ 🏛");
 
-        // Golden Fountain Ritual at (-15, y, 8)
-        int rx = -15, rz = 8;
+        // Furnished Grand Imperial Cafe «Царский Пир» (18, y, 6)
+        buildModernCafe(world, 18, y, 6, "§6§l👑 ИМПЕРСКОЕ КАФЕ «ЦАРСКИЙ ПИР» 👑", Blocks.QUARTZ_BLOCK, Blocks.GOLD_BLOCK);
+
+        // 6 SLEEK HOVERING GOLDEN IMPERIAL LIMOS + 2 PARKED ROYAL CARS!
+        buildSleekHoverCar(world, -5, y + 6,  -56, Blocks.GOLD_BLOCK,   Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  5, y + 9,  -30, Blocks.RED_CONCRETE, Blocks.QUARTZ_STAIRS, Blocks.GOLD_BLOCK,  Blocks.SEA_LANTERN, false);
+        buildSleekHoverCar(world, -5, y + 11,  -4, Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.GLOWSTONE,   true);
+        buildSleekHoverCar(world,  5, y + 14,  14, Blocks.GOLD_BLOCK,   Blocks.QUARTZ_STAIRS, Blocks.RED_CONCRETE,Blocks.SEA_LANTERN, false);
+        buildSleekHoverCar(world, -28,y + 12, -10, Blocks.GOLD_BLOCK,   Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  28,y + 13, -38, Blocks.RED_CONCRETE, Blocks.QUARTZ_STAIRS, Blocks.GOLD_BLOCK,  Blocks.SEA_LANTERN, false);
+        buildSleekStreetCar(world, -5, y, -28, Blocks.GOLD_BLOCK, Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, true);
+        buildSleekStreetCar(world,  5, y,  12, Blocks.RED_CONCRETE, Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, false);
+
+        // Royal Menagerie Park & Golden Fountain Ritual Plaza
+        buildRoyalMenageriePen(world, -38, y, 10, EntityType.HORSE, EntityType.LLAMA, EntityType.SHEEP, EntityType.HORSE);
+        int rx = -18, rz = 8;
         fill(world, rx - 3, y, rz - 3, rx + 3, y, rz + 3, Blocks.GOLD_BLOCK);
         fill(world, rx - 2, y, rz - 2, rx + 2, y, rz + 2, Blocks.WATER);
         set(world, rx, y + 1, rz, Blocks.GOLD_BLOCK); set(world, rx, y + 2, rz, Blocks.SEA_LANTERN);
         spawnLabel(world, rx + 0.5, y + 4.4, rz + 0.5, "§6§l👑 ЗОЛОТОЙ ФОНТАН • РИТУАЛ СТЕПНОГО ВЕТРА 👑");
 
-        // Peaceful Imperial Citizen Dogs
-        for (int[] sp : new int[][]{{-6, -8}, {6, -8}, {-6, 4}, {6, 4}}) {
+        // 6 Peaceful Imperial Citizen Dogs!
+        for (int[] sp : new int[][]{{-6, -24}, {6, -24}, {-6, 4}, {6, 4}, {-26, 8}, {28, 6}}) {
             BipedalDogEntity dog = ModEntities.BIPEDAL_DOG.create(world);
             if (dog != null) {
                 dog.configure(BipedalDogEntity.VAR_FRIENDLY_TUVA, 1.05f, 120.0, 1.0, 0.24);
@@ -686,203 +784,271 @@ public class ArenaBuilder {
             }
         }
 
-        placeSingleRelicChest(world, new BlockPos(-14, y, -16), ModItems.IMPERIAL_DECREE, ModItems.MINUSINSK_BAIKAL);
+        placeSingleRelicChest(world, new BlockPos(-32, y, -16), ModItems.IMPERIAL_DECREE, ModItems.MINUSINSK_BAIKAL);
 
-        // Era-Specific Neo-Imperial Skins (18=Imperial Noble/Rebel, 19=Royal Chef)
-        spawnStoryNpc(world, 4.0,   y, 16.0, 18, "empire_commander", "§c§lКомандир Повстанцев §7[ПКМ: Броня и Бой]");
-        spawnStoryNpc(world, -10.5, y, 8.0,  18, "dog_empire_envoy", "§6§lПосол Империи Тывы §7[ПКМ: Ритуал и Квест]");
-        spawnStoryNpc(world, 10.0,  y, 8.0,  19, "empire_cafe_chef", "§e§lШеф «Царского Пира» §7[ПКМ: Пир и Квесты]");
-        spawnEraCitizens(world, y, 18, "ambient_empire", new double[][]{{-10,-26},{10,-26},{-10,-4},{10,-4}}, "§6Гражданин Великой Империи");
+        spawnStoryNpc(world, 4.0,   y, 26.0, 18, "empire_commander", "§c§lКомандир Повстанцев §7[ПКМ: Броня и Бой]");
+        spawnStoryNpc(world, -12.5, y, 8.0,  18, "dog_empire_envoy", "§6§lПосол Империи Тывы §7[ПКМ: Ритуал]");
+        spawnStoryNpc(world, 12.5,  y, 6.0,  19, "empire_cafe_chef", "§e§lШеф «Царского Пира» §7[ПКМ: Пир и Квесты]");
+        spawnEraCitizens(world, y, 18, "ambient_empire", new double[][]{
+                {-10,-52},{10,-52},{-10,-28},{10,-28},{-10,-4},{10,-4},{-30,-20},{30,-20},{-10,16},{10,16}
+        }, "§6Гражданин Великой Империи");
     }
 
     // =========================================================================
-    // ERA VII: ШАНХАЙ-2099 — БАШНЯ В СТИЛЕ ARASAKA (КАК НА ФОТО!), ГОЛОГРАММА КАРПА, НЕОНОВЫЕ УЛИЦЫ!
+    // ERA VII: ОГРОМНЫЙ ШАНХАЙ-2099 (10 КИБЕР-НЕБОСКРЁБОВ, 2 ВОЗДУШНЫХ МОСТА, 58-БЛОКОВАЯ БАШНЯ ARASAKA!)
     // =========================================================================
     private static void buildShanghai2099Era(ServerWorld world, int y) {
         Random rng = new Random(7007);
 
-        // Distant Cyberpunk Skyline Monoliths around the outer horizon
-        for (int i = 0; i < 18; i++) {
-            double ang = (Math.PI * 2.0 * i) / 18.0;
-            int bx = (int) Math.round(Math.cos(ang) * 62.0);
-            int bz = 14 + (int) Math.round(Math.sin(ang) * 62.0);
+        // Distant Outer Megacity Horizon Towers (radius 86!)
+        for (int i = 0; i < 20; i++) {
+            double ang = (Math.PI * 2.0 * i) / 20.0;
+            int bx = (int) Math.round(Math.cos(ang) * 86.0);
+            int bz = 14 + (int) Math.round(Math.sin(ang) * 86.0);
             int bw = 8 + rng.nextInt(5);
-            int bh = 28 + rng.nextInt(22);
+            int bh = 32 + rng.nextInt(26);
             Block accent = (i % 2 == 0) ? Blocks.CYAN_STAINED_GLASS : Blocks.MAGENTA_STAINED_GLASS;
             fill(world, bx - bw / 2, y, bz - bw / 2, bx + bw / 2, y + bh, bz + bw / 2, Blocks.DEEPSLATE_TILES);
-            for (int h = 4; h < bh; h += 5) {
+            for (int h = 4; h < bh; h += 6) {
                 set(world, bx - bw / 2, y + h, bz, accent);
                 set(world, bx + bw / 2, y + h, bz, accent);
             }
         }
 
-        buildYeniseiRiver(world, y, -38, -46, 54, Blocks.BLACK_CONCRETE, Blocks.CYAN_CONCRETE, -12);
+        buildYeniseiRiver(world, y, -54, -70, 74, Blocks.BLACK_CONCRETE, Blocks.CYAN_CONCRETE, -38);
+        for (int z = -11; z <= -9; z++) {
+            int cx = -54 + (int) Math.round(Math.sin(z * 0.11) * 3.5);
+            for (int dx = -4; dx <= 4; dx++) set(world, cx + dx, y, z, Blocks.CYAN_CONCRETE);
+        }
 
-        // DENSE CYBERPUNK NIGHT-CITY AVENUE + SIDE STREET (z = -42..22)
-        fill(world, -32, y - 1, -42, 32, y - 1, 22, Blocks.POLISHED_BLACKSTONE);
-        fill(world, -8,  y - 1, -42, 8,  y - 1, 22, Blocks.BLACK_CONCRETE);
-        fill(world, -32, y - 1, -18, 32, y - 1, -12, Blocks.BLACK_CONCRETE);
-        for (int z = -40; z <= 18; z += 4) {
-            if (z >= -20 && z <= -10) continue;
+        // MASSIVE NIGHT-CITY CYBERPUNK DISTRICT (-48..54 X, -66..28 Z)
+        fill(world, -48, y - 1, -66, 54, y - 1, 28, Blocks.POLISHED_BLACKSTONE);
+        fill(world, -8,  y - 1, -66, 8,  y - 1, 28, Blocks.BLACK_CONCRETE);
+        fill(world, -48, y - 1, -42, 54, y - 1, -34, Blocks.BLACK_CONCRETE);
+        fill(world, -48, y - 1, -14, 54, y - 1, -6,  Blocks.BLACK_CONCRETE);
+        for (int z = -64; z <= 26; z += 4) {
+            if ((z >= -44 && z <= -32) || (z >= -16 && z <= -4)) continue;
             set(world, -8, y - 1, z, Blocks.SEA_LANTERN);
             set(world,  8, y - 1, z, Blocks.SEA_LANTERN);
             set(world,  0, y - 1, z, Blocks.CYAN_CONCRETE);
         }
 
-        // Elevated Glowing Neon Skybridge spanning across the Cyberpunk Avenue at z = -15, height y+11!
-        fill(world, -16, y + 11, -17, 16, y + 11, -13, Blocks.POLISHED_BLACKSTONE);
-        fill(world, -16, y + 12, -17, 16, y + 13, -17, Blocks.CYAN_STAINED_GLASS);
-        fill(world, -16, y + 12, -13, 16, y + 13, -13, Blocks.MAGENTA_STAINED_GLASS);
-        fill(world, -16, y + 14, -17, 16, y + 14, -13, Blocks.GRAY_CONCRETE);
+        // TWO ELEVATED NEON SKYBRIDGES spanning high above the Night-City Avenue!
+        for (int[] sb : new int[][]{{-38, 13}, {-10, 14}}) {
+            int sz = sb[0], sh = sb[1];
+            fill(world, -17, y + sh, sz - 2, 17, y + sh, sz + 2, Blocks.POLISHED_BLACKSTONE);
+            fill(world, -17, y + sh + 1, sz - 2, 17, y + sh + 2, sz - 2, Blocks.CYAN_STAINED_GLASS);
+            fill(world, -17, y + sh + 1, sz + 2, 17, y + sh + 2, sz + 2, Blocks.MAGENTA_STAINED_GLASS);
+            fill(world, -17, y + sh + 3, sz - 2, 17, y + sh + 3, sz + 2, Blocks.GRAY_CONCRETE);
+        }
 
-        // 3 MULTI-STORY BRUTALIST RESISTANCE BUILDINGS + 3 MORE CYBERPUNK SKYSCRAPERS ALONG THE STREET!
-        buildCyberBrutalistTower(world, -22, y, -30, 12, 26, 12, Blocks.CYAN_STAINED_GLASS);
-        buildCyberBrutalistTower(world,  22, y, -30, 12, 30, 12, Blocks.MAGENTA_STAINED_GLASS);
-        buildCyberBrutalistTower(world, -22, y, -4,  12, 22, 12, Blocks.LIGHT_BLUE_STAINED_GLASS);
-        buildCyberBrutalistTower(world,  23, y, -4,  12, 24, 12, Blocks.RED_STAINED_GLASS);
-        buildCyberBrutalistTower(world, -24, y, 12,  10, 20, 10, Blocks.MAGENTA_STAINED_GLASS);
+        // 10 TOWERING DARK BRUTALIST CYBERPUNK SKYSCRAPERS lining all blocks!
+        buildCyberBrutalistTower(world, -22, y, -56, 14, 34, 12, Blocks.CYAN_STAINED_GLASS);
+        buildCyberBrutalistTower(world,  22, y, -56, 14, 38, 12, Blocks.MAGENTA_STAINED_GLASS);
+        buildCyberBrutalistTower(world, -40, y, -56, 14, 28, 12, Blocks.RED_STAINED_GLASS);
+        buildCyberBrutalistTower(world,  42, y, -56, 14, 30, 12, Blocks.LIGHT_BLUE_STAINED_GLASS);
 
-        // Furnished Cyber-Cafe «Неон-Шай 2099» right on the street!
-        buildModernCafe(world, 15, y, 7, "§d§l⚡ КИБЕР-КАФЕ «НЕОН-ШАЙ 2099» ⚡", Blocks.POLISHED_BLACKSTONE, Blocks.CYAN_CONCRETE);
+        buildCyberBrutalistTower(world, -22, y, -26, 14, 28, 12, Blocks.LIGHT_BLUE_STAINED_GLASS);
+        buildCyberBrutalistTower(world,  22, y, -26, 14, 32, 12, Blocks.RED_STAINED_GLASS);
+        buildCyberBrutalistTower(world, -40, y, -26, 14, 24, 12, Blocks.MAGENTA_STAINED_GLASS);
+        buildCyberBrutalistTower(world,  42, y, -26, 14, 26, 12, Blocks.CYAN_STAINED_GLASS);
+
+        buildCyberBrutalistTower(world, -34, y,  12, 14, 26, 12, Blocks.MAGENTA_STAINED_GLASS);
+        buildCyberBrutalistTower(world,  42, y,  16, 14, 28, 12, Blocks.CYAN_STAINED_GLASS);
+
+        // Furnished Кибер-Кафе «Неон-Шай 2099» (18, y, 8)
+        buildModernCafe(world, 18, y, 8, "§d§l⚡ КИБЕР-КАФЕ «НЕОН-ШАЙ 2099» ⚡", Blocks.POLISHED_BLACKSTONE, Blocks.CYAN_CONCRETE);
 
         // =====================================================================
-        // THE ARASAKA-INSPIRED MEGA-CORPORATION TOWER (z = 22..56, height 44!)
-        // Tapered brutalist dark monolith + heavy angled base buttresses + vertical central slit
-        // + glowing white circular emblem at top + towering neon billboard + FLOATING HOLOGRAPHIC KOI FISH!
+        // COLOSSAL 58-BLOCK-TALL ARASAKA-STYLE MEGA-TOWER (x = -24..24, z = 28..74!)
         // =====================================================================
-        fill(world, -20, y - 1, 22, 20, y - 1, 56, Blocks.POLISHED_BLACKSTONE);
-        // Main hollow battle hall inside (y..y+22) + towering brutalist upper monolith (y+22..y+44)
-        for (int h = 0; h <= 44; h++) {
-            int inset = (h >= 38) ? (h - 37) / 2 : 0; // Sleek chamfered Arasaka crown!
-            int x1 = -18 + inset, x2 = 18 - inset;
-            int z1 = 22 + inset,  z2 = 56 - inset;
-            Block hull = (h % 6 == 0) ? Blocks.GRAY_CONCRETE : Blocks.DEEPSLATE_TILES;
-            for (int x = x1; x <= x2; x++) {
-                set(world, x, y + h, z1, hull);
-                set(world, x, y + h, z2, hull);
-            }
-            for (int z = z1; z <= z2; z++) {
-                set(world, x1, y + h, z, hull);
-                set(world, x2, y + h, z, hull);
-            }
+        fill(world, -26, y - 1, 28, 26, y - 1, 74, Blocks.POLISHED_BLACKSTONE);
+        for (int h = 0; h <= 58; h++) {
+            int inset = (h >= 50) ? (h - 49) / 2 : 0;
+            int x1 = -24 + inset, x2 = 24 - inset;
+            int z1 = 28 + inset,  z2 = 74 - inset;
+            Block hull = (h % 8 == 0) ? Blocks.GRAY_CONCRETE : Blocks.DEEPSLATE_TILES;
+            for (int x = x1; x <= x2; x++) { set(world, x, y + h, z1, hull); set(world, x, y + h, z2, hull); }
+            for (int z = z1; z <= z2; z++) { set(world, x1, y + h, z, hull); set(world, x2, y + h, z, hull); }
         }
-        // Heavy Angled Brutalist Base Buttresses (front facade z = 19..22, h = 0..16, like Arasaka Tower!)
-        for (int bx : new int[]{-14, -7, 7, 14}) {
-            for (int h = 0; h <= 16; h++) {
-                int out = (h < 10) ? 3 : (h < 14 ? 2 : 1);
-                fill(world, bx - 1, y + h, 22 - out, bx + 1, y + h, 21, Blocks.POLISHED_BLACKSTONE);
+        // 6 Massive Sloped Brutalist Base Buttresses across the front facade!
+        for (int bx : new int[]{-20, -13, -7, 7, 13, 20}) {
+            for (int h = 0; h <= 20; h++) {
+                int out = (h < 12) ? 4 : (h < 17 ? 2 : 1);
+                fill(world, bx - 1, y + h, 28 - out, bx + 1, y + h, 27, Blocks.POLISHED_BLACKSTONE);
             }
         }
-        // Vertical glowing central architectural slit above the entrance!
-        for (int h = 9; h <= 24; h++) {
-            set(world, 0, y + h, 21, Blocks.CYAN_STAINED_GLASS);
-            set(world, 0, y + h, 22, Blocks.SEA_LANTERN);
+        // Towering central vertical glowing slit
+        for (int h = 10; h <= 34; h++) {
+            set(world, 0, y + h, 27, Blocks.CYAN_STAINED_GLASS);
+            set(world, 0, y + h, 28, Blocks.SEA_LANTERN);
         }
-        // Glowing White Circular Corporate Emblem near the top (z = 21, y + 34..40, x = -3..3)!
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dy = -3; dy <= 3; dy++) {
-                int d2 = dx*dx + dy*dy;
-                if (d2 >= 7 && d2 <= 11) set(world, dx, y + 36 + dy, 21, Blocks.SEA_LANTERN);
-            }
+        // Giant Glowing White Circular Corporate Emblem high up at y + 46!
+        for (int dx = -4; dx <= 4; dx++) for (int dy = -4; dy <= 4; dy++) {
+            int d2 = dx*dx + dy*dy;
+            if (d2 >= 12 && d2 <= 18) set(world, dx, y + 46 + dy, 27, Blocks.SEA_LANTERN);
         }
-        set(world, 0, y + 35, 21, Blocks.WHITE_CONCRETE);
-        set(world, 0, y + 36, 21, Blocks.WHITE_CONCRETE);
-        set(world, -2, y + 37, 21, Blocks.WHITE_CONCRETE);
-        set(world,  2, y + 37, 21, Blocks.WHITE_CONCRETE);
-        set(world,  0, y + 38, 21, Blocks.WHITE_CONCRETE);
+        for (int dy = -2; dy <= 2; dy++) set(world, 0, y + 46 + dy, 27, Blocks.WHITE_CONCRETE);
+        set(world, -2, y + 47, 27, Blocks.WHITE_CONCRETE); set(world, 2, y + 47, 27, Blocks.WHITE_CONCRETE);
 
-        // Towering Vertical Neon Holographic Billboard along the right flank of the Tower (x = 20..22, z = 22, h = 14..45)!
-        for (int h = 14; h <= 44; h++) {
-            Block panel = (h < 22) ? Blocks.WHITE_STAINED_GLASS : (h < 30 ? Blocks.RED_STAINED_GLASS : (h < 37 ? Blocks.CYAN_STAINED_GLASS : Blocks.MAGENTA_STAINED_GLASS));
-            fill(world, 19, y + h, 22, 22, y + h, 22, panel);
-            if (h % 4 == 0) set(world, 20, y + h, 23, Blocks.SEA_LANTERN);
+        // TWO TOWERING VERTICAL NEON HOLOGRAPHIC BILLBOARDS flanking the Arasaka Tower!
+        for (int h = 16; h <= 56; h++) {
+            Block pRight = (h < 26) ? Blocks.WHITE_STAINED_GLASS : (h < 36 ? Blocks.RED_STAINED_GLASS : (h < 46 ? Blocks.CYAN_STAINED_GLASS : Blocks.MAGENTA_STAINED_GLASS));
+            Block pLeft  = (h < 28) ? Blocks.CYAN_STAINED_GLASS  : (h < 42 ? Blocks.MAGENTA_STAINED_GLASS : Blocks.YELLOW_STAINED_GLASS);
+            fill(world, 25, y + h, 28, 29, y + h, 28, pRight);
+            fill(world, -29, y + h, 28, -25, y + h, 28, pLeft);
+            if (h % 5 == 0) { set(world, 26, y + h, 29, Blocks.SEA_LANTERN); set(world, -26, y + h, 29, Blocks.SEA_LANTERN); }
         }
 
-        // GIANT GLOWING CYAN HOLOGRAPHIC KOI FISH FLOATING IN FRONT OF THE TOWER (x = 6..15, y + 5..11, z = 16)!
-        buildHolographicKoi(world, 10, y + 7, 16);
+        // GIANT GLOWING CYAN HOLOGRAPHIC KOI FISH FLOATING IN FRONT OF THE TOWER (12, y+8, 22)!
+        buildHolographicKoi(world, 12, y + 8, 22);
+        // Physical Barista Quest Scan Pad right under the Koi Fish (12, y, 22)!
+        fill(world, 11, y - 1, 21, 13, y - 1, 23, Blocks.SEA_LANTERN);
+        spawnLabel(world, 12.5, y + 2.5, 22.5, "§b✦ СКАН ГОЛОГРАММЫ КАРПА (Квест «Неон-Шай») ✦");
 
-        // Interior battle hall ceiling lighting + grand entrance portal (z = 22, x = -5..5, h = 0..8)
-        fill(world, -16, y + 22, 24, 16, y + 22, 54, Blocks.BLACK_CONCRETE);
-        fill(world, -12, y + 22, 28, 12, y + 22, 50, Blocks.SEA_LANTERN);
-        fill(world, -5, y, 21, 5, y + 8, 22, Blocks.AIR);
-        for (int h = 0; h <= 8; h++) {
-            set(world, -6, y + h, 20, Blocks.CYAN_CONCRETE);
-            set(world,  6, y + h, 20, Blocks.MAGENTA_CONCRETE);
+        // Physical Hacker Quest Corporate Security Terminal (-10, y, 24)!
+        set(world, -10, y, 24, Blocks.POLISHED_BLACKSTONE);
+        set(world, -10, y + 1, 24, Blocks.CYAN_STAINED_GLASS);
+        set(world, -10, y + 2, 24, Blocks.SEA_LANTERN);
+        spawnLabel(world, -9.5, y + 3.4, 24.5, "§d✦ ТЕРМИНАЛ БАШНИ (Квест Хакера) ✦");
+
+        // Interior battle hall lighting + grand open portal (z = 28, x = -6..6, h = 0..9)
+        fill(world, -22, y + 26, 30, 22, y + 26, 72, Blocks.BLACK_CONCRETE);
+        fill(world, -16, y + 26, 34, 16, y + 26, 68, Blocks.SEA_LANTERN);
+        fill(world, -6, y, 27, 6, y + 9, 28, Blocks.AIR);
+        for (int h = 0; h <= 9; h++) {
+            set(world, -7, y + h, 26, Blocks.CYAN_CONCRETE);
+            set(world,  7, y + h, 26, Blocks.MAGENTA_CONCRETE);
         }
-        fill(world, -6, y + 9, 20, 6, y + 9, 20, Blocks.SEA_LANTERN);
-        spawnLabel(world, 0.5, y + 11.5, 19.5, "§d§l⚡ БАШНЯ КОРПОРАЦИИ КИБЕР-ПСОВ • ШАНХАЙ 2099 ⚡");
+        fill(world, -7, y + 10, 26, 7, y + 10, 26, Blocks.SEA_LANTERN);
+        spawnLabel(world, 0.5, y + 12.5, 25.5, "§d§l⚡ БАШНЯ КОРПОРАЦИИ КИБЕР-ПСОВ • ШАНХАЙ 2099 ⚡");
 
-        // SLEEK AERODYNAMIC CYBERPUNK FLYING SPINNERS (Low-profile stairs/slabs — NOT chunky cubes!)
-        buildSleekHoverCar(world, -5, y + 7,  -26, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
-        buildSleekHoverCar(world,  5, y + 9,  -20, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
-        buildSleekHoverCar(world, -6, y + 15,  -4, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
-        buildSleekHoverCar(world,  6, y + 16,   4, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
+        // 8 SLEEK FLYING CYBERPUNK SPINNERS cruising through the neon sky canyon!
+        buildSleekHoverCar(world, -5,  y + 7,  -52, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  5,  y + 10, -46, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
+        buildSleekHoverCar(world, -5,  y + 8,  -24, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  5,  y + 12, -18, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
+        buildSleekHoverCar(world, -6,  y + 17,   2, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  6,  y + 18,  10, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
+        buildSleekHoverCar(world, -28, y + 15, -10, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CYAN_CONCRETE,    Blocks.SEA_LANTERN, true);
+        buildSleekHoverCar(world,  28, y + 16, -38, Blocks.GRAY_CONCRETE,  Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.MAGENTA_CONCRETE, Blocks.SEA_LANTERN, false);
 
-        // Unique Pen #7: Futuristic Cyan Glass Bio-Dome Cyber-Pet Sanctuary!
-        buildCyberBioDomePen(world, 28, y, 11, EntityType.CAT, EntityType.CAT, EntityType.WOLF);
-
-        // Neon Holo-Altar (-14, y, 7)
-        int rx = -14, rz = 7;
+        // Futuristic Cyber Bio-Dome & Neon Holo-Altar
+        buildCyberBioDomePen(world, 34, y, 4, EntityType.CAT, EntityType.CAT, EntityType.WOLF);
+        int rx = -16, rz = 8;
         fill(world, rx - 2, y, rz - 2, rx + 2, y, rz + 2, Blocks.POLISHED_BLACKSTONE);
         set(world, rx, y + 1, rz, Blocks.BEACON);
-        set(world, rx - 2, y + 1, rz - 2, Blocks.CYAN_STAINED_GLASS);
-        set(world, rx + 2, y + 1, rz + 2, Blocks.MAGENTA_STAINED_GLASS);
+        set(world, rx - 2, y + 1, rz - 2, Blocks.CYAN_STAINED_GLASS); set(world, rx + 2, y + 1, rz + 2, Blocks.MAGENTA_STAINED_GLASS);
         spawnLabel(world, rx + 0.5, y + 4.0, rz + 0.5, "§b§l⚡ ГОЛО-АЛТАРЬ • КИБЕР-ШАМАНСКИЙ ВЗЛОМ ⚡");
 
-        placeSingleRelicChest(world, new BlockPos(-16, y, -16), ModItems.CYBER_CORE, ModItems.SAYANSKY_ENERGY);
+        placeSingleRelicChest(world, new BlockPos(-30, y, -16), ModItems.CYBER_CORE, ModItems.SAYANSKY_ENERGY);
 
-        // Era-Specific Shanghai 2099 Skins (20=Hacker/Commander, 21=Cyber-Barista, 22=Cyberpunk Citizens)
-        spawnStoryNpc(world, 4.0,  y, 16.0, 20, "shanghai_commander", "§c§lКомандир Штурма 2099 §7[ПКМ: Плазма и Штурм]");
-        spawnStoryNpc(world, -9.5, y, 7.0,  20, "shanghai_hacker",    "§d§lХакер «Сайбер-Кызыл» §7[ПКМ: Взлом и Ритуал]");
-        spawnStoryNpc(world, 10.0, y, 7.0,  21, "shanghai_barista",   "§b§lКибер-Бариста «Неон-Шай» §7[ПКМ: Обед и Квесты]");
-        spawnEraCitizens(world, y, 22, "ambient_shanghai", new double[][]{{-10,-24},{10,-24},{-10,-4},{10,-4},{-10,12}}, "§bЖитель Шанхая-2099");
+        spawnStoryNpc(world, 4.0,   y, 20.0, 20, "shanghai_commander", "§c§lКомандир Штурма 2099 §7[ПКМ: Плазма и Штурм]");
+        spawnStoryNpc(world, -11.5, y, 8.0,  20, "shanghai_hacker",    "§d§lХакер «Сайбер-Кызыл» §7[ПКМ: Взлом и Ритуал]");
+        spawnStoryNpc(world, 12.5,  y, 8.0,  21, "shanghai_barista",   "§b§lКибер-Бариста «Неон-Шай» §7[ПКМ: Сет и Квесты]");
+        spawnEraCitizens(world, y, 22, "ambient_shanghai", new double[][]{
+                {-10,-52},{10,-52},{-10,-28},{10,-28},{-10,-4},{10,-4},{-26,-16},{26,-16},{-10,16},{10,16}
+        }, "§bЖитель Шанхая-2099");
     }
 
     // =========================================================================
-    // ERA VIII: ВЫСОКОГОРНЫЙ МОНАСТЫРЬ У РАЗЛОМА ГРОМА (KEPT + ERA MONK NPCS!)
+    // ERA VIII: ГРАНДИОЗНЫЙ ВЫСОКОГОРНЫЙ БУДДИЙСКИЙ МОНАСТЫРЬ И ГИГАНТСКИЙ РАЗЛОМ ГРОМА!
     // =========================================================================
     private static void buildThunderRiftEra(ServerWorld world, int y) {
         Random rng = new Random(8008);
-        buildTuvanMountains(world, y, 52, 68, Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, rng);
+        // Massive Obsidian & Amethyst Himalayan/Sayan Peaks framing the entire sanctuary & crater!
+        buildTuvanMountains(world, y, 78, 94, Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, rng);
 
-        fill(world, -18, y - 1, -18, 18, y - 1, 6, Blocks.POLISHED_BLACKSTONE);
-        fill(world, -6, y - 1, -14, 6, y - 1, 40, Blocks.GOLD_BLOCK);
+        // Vast Sacred Highland Monastery Terrace (-42..42 X, -46..14 Z) + Golden Processional Avenue!
+        fill(world, -42, y - 1, -46, 42, y - 1, 14, Blocks.POLISHED_BLACKSTONE);
+        fill(world, -7,  y - 1, -38, 7,  y - 1, 68, Blocks.GOLD_BLOCK);
+        fill(world, -36, y - 1, -24, 36, y - 1, -18, Blocks.GOLD_BLOCK);
 
-        fill(world, -7, y, -17, 7, y + 5, -10, Blocks.RED_CONCRETE);
-        fill(world, -6, y, -16, 6, y + 4, -11, Blocks.AIR);
-        fill(world, -3, y, -10, 3, y + 3, -10, Blocks.AIR);
-        fill(world, -8, y + 6, -18, 8, y + 6, -9, Blocks.GOLD_BLOCK);
-        fill(world, -6, y + 7, -16, 6, y + 7, -11, Blocks.RED_CONCRETE);
-        fill(world, -3, y + 8, -14, 3, y + 8, -13, Blocks.GOLD_BLOCK);
-        set(world, 0, y + 9, -13, Blocks.SEA_LANTERN);
+        // GRAND CENTRAL BUDDHIST TEMPLE (Хүрээ) at (0, y, -32) — 21x15 with 3-tiered Golden Pagoda Roof!
+        fill(world, -10, y, -39, 10, y + 6, -25, Blocks.RED_CONCRETE);
+        fill(world, -9,  y, -38,  9, y + 5, -26, Blocks.AIR);
+        fill(world, -4,  y, -25,  4, y + 4, -25, Blocks.AIR); // Grand front temple archway
+        // 3-Tiered Pagoda Roof
+        fill(world, -12, y + 7,  -41, 12, y + 7,  -23, Blocks.GOLD_BLOCK);
+        fill(world, -9,  y + 8,  -38,  9, y + 10, -26, Blocks.RED_CONCRETE);
+        fill(world, -10, y + 11, -39, 10, y + 11, -25, Blocks.GOLD_BLOCK);
+        fill(world, -5,  y + 12, -35,  5, y + 13, -29, Blocks.RED_CONCRETE);
+        fill(world, -6,  y + 14, -36,  6, y + 14, -28, Blocks.GOLD_BLOCK);
+        set(world, 0, y + 15, -32, Blocks.SEA_LANTERN);
+        // Real Ringing Temple Bell inside the Grand Temple (0, y + 1, -26)!
+        set(world, -1, y, -26, Blocks.GOLD_BLOCK); set(world, 1, y, -26, Blocks.GOLD_BLOCK);
+        set(world, -1, y + 1, -26, Blocks.GOLD_BLOCK); set(world, 1, y + 1, -26, Blocks.GOLD_BLOCK);
+        fill(world, -1, y + 2, -26, 1, y + 2, -26, Blocks.GOLD_BLOCK);
+        set(world, 0, y + 1, -26, Blocks.BELL);
+        spawnLabel(world, 0.5, y + 3.4, -25.5, "§6✦ ХРАМОВЫЙ КОЛОКОЛ (Ударьте ПКМ для квеста!) ✦");
 
-        int rx = -12, rz = -4;
-        fill(world, rx - 3, y, rz - 3, rx + 3, y, rz + 3, Blocks.GOLD_BLOCK);
-        fill(world, rx - 2, y + 1, rz - 2, rx + 2, y + 2, rz + 2, Blocks.QUARTZ_BLOCK);
-        fill(world, rx - 1, y + 3, rz - 1, rx + 1, y + 4, rz + 1, Blocks.GOLD_BLOCK);
-        set(world, rx, y + 5, rz, Blocks.END_ROD);
-        spawnLabel(world, rx + 0.5, y + 7.2, rz + 0.5, "§6§l☸ ЗОЛОТАЯ СТУПА • НЕБЕСНАЯ МАНДАЛА БОГОВ ☸");
-
-        // Unique Pen #8: Highland Stone Yak Terrace with Prayer Flags!
-        buildHighlandYakPen(world, 13, y, -4, EntityType.GOAT, EntityType.COW, EntityType.GOAT);
-
-        for (int dx = -24; dx <= 24; dx++) for (int dz = -18; dz <= 18; dz++)
-            if (dx*dx + dz*dz <= 24*24)
-                set(world, dx, y - 1, 28 + dz, (dx*dx + dz*dz > 20*20) ? Blocks.CRYING_OBSIDIAN : Blocks.POLISHED_BLACKSTONE);
-
-        for (int i = 0; i < 6; i++) {
-            double ang = Math.PI * 2.0 * i / 6.0;
-            int px = (int) Math.round(Math.cos(ang) * 23), pz = 28 + (int) Math.round(Math.sin(ang) * 23);
-            for (int h = 0; h < 11; h++) set(world, px, y + h, pz, h % 2 == 0 ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN);
-            set(world, px, y + 11, pz, Blocks.END_ROD);
+        // TWO FLANKING MONASTERY HALLS (West & East Pavilions at -28, -22 and +28, -22)!
+        for (int mx : new int[]{-28, 28}) {
+            fill(world, mx - 6, y, -27, mx + 6, y + 5, -17, Blocks.RED_CONCRETE);
+            fill(world, mx - 5, y, -26, mx + 5, y + 4, -18, Blocks.AIR);
+            fill(world, mx - 2, y, -17, mx + 2, y + 3, -17, Blocks.AIR);
+            fill(world, mx - 7, y + 6, -28, mx + 7, y + 6, -16, Blocks.GOLD_BLOCK);
+            fill(world, mx - 4, y + 7, -25, mx + 4, y + 7, -19, Blocks.RED_CONCRETE);
+            set(world, mx, y + 8, -22, Blocks.SEA_LANTERN);
         }
-        spawnLabel(world, 0.5, y + 9.0, 28.5, "§4§l⚡ РАЗЛОМ ГРОМА — АРЕНА БОГОВ И СОБАКИ-УНИЧТОЖИТЕЛЯ ⚡");
 
-        placeSingleRelicChest(world, new BlockPos(0, y, -14), ModItems.THUNDER_SHARD, ModItems.SAYANSKY_ENERGY);
+        // Golden Prayer-Wheel Colonnade flanking the Processional Avenue!
+        for (int z = -14; z <= 10; z += 6) {
+            for (int px : new int[]{-10, 10}) {
+                set(world, px, y, z, Blocks.GOLD_BLOCK);
+                set(world, px, y + 1, z, Blocks.RED_CONCRETE);
+                set(world, px, y + 2, z, Blocks.GOLD_BLOCK);
+                set(world, px, y + 3, z, Blocks.LANTERN);
+            }
+        }
 
-        spawnStoryNpc(world, 4.0,  y, 5.5,  5,  "rift_commander", "§c§lСтраж Обители §7[ПКМ: Финальная Битва]");
-        spawnStoryNpc(world, -7.0, y, -2.5, 23, "supreme_lama",   "§6§lВерховный Лама Тывы §7[ПКМ: Богов с Небес!]");
-        spawnEraCitizens(world, y, 23, "ambient_monk", new double[][]{{-4, -12}, {4, -12}, {-8, 2}}, "§6Монах обители");
+        // GIANT GOLDEN STUPA COURTYARD on the West Terrace (-24, y, -6) + 4 Corner Stupas!
+        int rx = -24, rz = -6;
+        fill(world, rx - 4, y, rz - 4, rx + 4, y, rz + 4, Blocks.GOLD_BLOCK);
+        fill(world, rx - 3, y + 1, rz - 3, rx + 3, y + 2, rz + 3, Blocks.QUARTZ_BLOCK);
+        fill(world, rx - 2, y + 3, rz - 2, rx + 2, y + 4, rz + 2, Blocks.GOLD_BLOCK);
+        fill(world, rx - 1, y + 5, rz - 1, rx + 1, y + 6, rz + 1, Blocks.QUARTZ_BLOCK);
+        set(world, rx, y + 7, rz, Blocks.GOLD_BLOCK);
+        set(world, rx, y + 8, rz, Blocks.END_ROD);
+        spawnLabel(world, rx + 0.5, y + 9.6, rz + 0.5, "§6§l☸ ЗОЛОТАЯ СТУПА • МОЛИТВА И НЕБЕСНАЯ МАНДАЛА ☸");
+        for (int[] cs : new int[][]{{-32,-12},{-16,-12},{-32,0},{-16,0}}) {
+            set(world, cs[0], y, cs[1], Blocks.GOLD_BLOCK);
+            set(world, cs[0], y + 1, cs[1], Blocks.QUARTZ_BLOCK);
+            set(world, cs[0], y + 2, cs[1], Blocks.END_ROD);
+        }
+
+        // Expanded Highland Yak & Goat Sanctuary on the East Terrace (24, y, -6)!
+        buildHighlandYakPen(world, 24, y, -6, EntityType.GOAT, EntityType.COW, EntityType.GOAT, EntityType.COW);
+
+        // COLOSSAL THUNDER RIFT BATTLE CRATER (radius 36, centered at x=0, z=50 -> 72 blocks wide!)
+        for (int dx = -36; dx <= 36; dx++) for (int dz = -36; dz <= 36; dz++) {
+            int d2 = dx*dx + dz*dz;
+            if (d2 <= 36 * 36) {
+                Block b = (d2 > 31 * 31) ? Blocks.CRYING_OBSIDIAN
+                        : (((dx + dz) % 9 == 0) ? Blocks.AMETHYST_BLOCK : Blocks.POLISHED_BLACKSTONE);
+                set(world, dx, y - 1, 50 + dz, b);
+            }
+        }
+        // 10 Towering 18-block Rift Lightning Spires around the colossal crater!
+        for (int i = 0; i < 10; i++) {
+            double ang = Math.PI * 2.0 * i / 10.0;
+            int px = (int) Math.round(Math.cos(ang) * 34);
+            int pz = 50 + (int) Math.round(Math.sin(ang) * 34);
+            for (int h = 0; h < 17; h++) {
+                set(world, px, y + h, pz, (h % 3 == 0) ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN);
+                if (h < 6) { set(world, px + 1, y + h, pz, Blocks.OBSIDIAN); set(world, px, y + h, pz + 1, Blocks.OBSIDIAN); }
+            }
+            set(world, px, y + 17, pz, Blocks.END_ROD);
+        }
+        spawnLabel(world, 0.5, y + 12.0, 50.5, "§4§l⚡ ГИГАНТСКИЙ РАЗЛОМ ГРОМА — БИТВА БОГОВ И УНИЧТОЖИТЕЛЯ ⚡");
+
+        placeSingleRelicChest(world, new BlockPos(0, y, -34), ModItems.THUNDER_SHARD, ModItems.SAYANSKY_ENERGY);
+
+        spawnStoryNpc(world, 4.5,   y, 11.5, 5,  "rift_commander", "§c§lСтраж Обители §7[ПКМ: Финальная Битва]");
+        spawnStoryNpc(world, -16.5, y, -4.5, 23, "supreme_lama",   "§6§lВерховный Лама Тывы §7[ПКМ: Призвать Богов!]");
+        spawnEraCitizens(world, y, 23, "ambient_monk", new double[][]{
+                {-6,-22},{6,-22},{-22,-18},{22,-18},{-14,2},{14,2},{-8,-10},{8,-10}
+        }, "§6Монах обители");
     }
 
     // =========================================================================
@@ -1118,6 +1284,25 @@ public class ArenaBuilder {
     /**
      * Sleek Low-Profile Aerodynamic Flying Car / Spinner for Eras VI & VII!
      */
+
+    private static void buildCityBus(ServerWorld w, int cx, int y, int cz) {
+        // Sleek Kyzyl City Bus (3 wide x 7 long x 3 tall) parked at the bus stop!
+        for (int dz : new int[]{-2, 2}) {
+            set(w, cx - 1, y, cz + dz, Blocks.BLACK_WOOL);
+            set(w, cx + 1, y, cz + dz, Blocks.BLACK_WOOL);
+        }
+        fill(w, cx - 1, y, cz - 3, cx + 1, y, cz + 3, Blocks.WHITE_CONCRETE);
+        for (int dz : new int[]{-2, 2}) {
+            set(w, cx - 1, y, cz + dz, Blocks.BLACK_WOOL);
+            set(w, cx + 1, y, cz + dz, Blocks.BLACK_WOOL);
+        }
+        fill(w, cx - 1, y + 1, cz - 3, cx + 1, y + 1, cz + 3, Blocks.LIGHT_BLUE_STAINED_GLASS);
+        set(w, cx - 1, y + 1, cz - 3, Blocks.BLUE_CONCRETE); set(w, cx + 1, y + 1, cz - 3, Blocks.BLUE_CONCRETE);
+        fill(w, cx - 1, y + 2, cz - 3, cx + 1, y + 2, cz + 3, Blocks.QUARTZ_SLAB);
+        set(w, cx - 1, y, cz - 3, Blocks.GLOWSTONE); set(w, cx + 1, y, cz - 3, Blocks.GLOWSTONE);
+        set(w, cx - 1, y, cz + 3, Blocks.REDSTONE_BLOCK); set(w, cx + 1, y, cz + 3, Blocks.REDSTONE_BLOCK);
+    }
+
     private static void buildSleekHoverCar(ServerWorld w, int cx, int y, int cz,
                                            Block hull, Block stairs, Block trim, Block thruster, boolean facingNorth) {
         Direction frontDir = facingNorth ? Direction.SOUTH : Direction.NORTH;

@@ -47,6 +47,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -85,7 +86,7 @@ public class CampaignManager {
                 state.eraCompleted, state.sideQuestProgress[era.index], 4, buildStatusLine(state, era));
 
         if (state.currentEraIndex == 0) {
-            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v6.0] §fДобро пожаловать в родную деревню! Осмотрите уютный дом, познакомьтесь с соседями, а когда будете готовы — берите §bЧасы Времени §fв сундуке!"), false);
+            player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v7.0] §fДобро пожаловать в родную деревню! Осмотрите уютный дом, познакомьтесь с соседями, а когда будете готовы — берите §bЧасы Времени §fв сундуке!"), false);
             player.sendMessage(Text.literal("§7Команды: /tuva start • /tuva status • /tuva era <1-8> • /tuva player • /tuva ritual"), false);
         }
     }
@@ -270,7 +271,10 @@ public class CampaignManager {
         tickCounter++;
         CampaignState state = CampaignState.get(server);
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
-        if (tickCounter % 10 == 0) trackHorsebackRidingQuest(server, state);
+        if (tickCounter % 10 == 0) {
+            trackHorsebackRidingQuest(server, state);
+            trackPhysicalSideQuests(server, state);
+        }
         if (era == TuvaEra.HOME) {
             if (tickCounter % 80 == 0) purgeStranniks(server.getOverworld());
             return;
@@ -295,7 +299,7 @@ public class CampaignManager {
         // 2. SHANGHAI-2099: Entering the Mega-Building ALSO triggers the assault if not started yet!
         if (era == TuvaEra.SHANGHAI_2099 && !state.battleStarted && !state.eraCompleted) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getWorld() == world && p.getZ() >= 23.0) {
+                if (p.getWorld() == world && p.getZ() >= 29.0) {
                     state.shanghaiEnteredBuilding = true;
                     state.battleStarted = true;
                     state.markDirty();
@@ -334,8 +338,8 @@ public class CampaignManager {
         if (era == TuvaEra.THUNDER_RIFT && !state.eraCompleted) {
             if (--thunderCooldown <= 0) {
                 thunderCooldown = 85 + RNG.nextInt(70);
-                double lx = (RNG.nextDouble() - 0.5) * 34.0;
-                double lz = 26.0 + (RNG.nextDouble() - 0.5) * 24.0;
+                double lx = (RNG.nextDouble() - 0.5) * 52.0;
+                double lz = 50.0 + (RNG.nextDouble() - 0.5) * 44.0;
                 LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(world);
                 if (bolt != null) {
                     bolt.refreshPositionAfterTeleport(lx, 64.0, lz);
@@ -366,8 +370,8 @@ public class CampaignManager {
                     continue;
                 }
                 // Anti-stuck: if mob is inside solid blocks or wandered off behind mountains, move cleanly onto the open road!
-                if (e.isInsideWall() || e.getY() < 62.0 || Math.abs(e.getX()) > 36.0) {
-                    double safeZ = (era == TuvaEra.SHANGHAI_2099) ? 30.0 : 24.0;
+                if (e.isInsideWall() || e.getY() < 62.0 || Math.abs(e.getX()) > 56.0) {
+                    double safeZ = (era == TuvaEra.SHANGHAI_2099) ? 44.0 : (era.index >= 5 ? 42.0 : 26.0);
                     double safeY = findSafeSurfaceY(world, 0, (int) safeZ);
                     e.refreshPositionAndAngles((RNG.nextDouble() - 0.5) * 6.0, safeY, safeZ, 180f, 0f);
                 }
@@ -425,9 +429,19 @@ public class CampaignManager {
         );
 
         // Open, guaranteed-clear approach corridor coordinates for EVERY era (ZERO stones or walls!)
-        double minZ = (era == TuvaEra.SHANGHAI_2099) ? 32.0 : (era == TuvaEra.THUNDER_RIFT ? 22.0 : 25.0);
-        double maxZ = (era == TuvaEra.SHANGHAI_2099) ? 50.0 : (era == TuvaEra.THUNDER_RIFT ? 36.0 : 39.0);
-        double spreadX = (era == TuvaEra.SHANGHAI_2099) ? 11.0 : 9.0;
+        double minZ = switch (era) {
+            case SHANGHAI_2099 -> 38.0;
+            case THUNDER_RIFT -> 34.0;
+            case MODERN_KYZYL, DOG_EMPIRE -> 36.0;
+            default -> 25.0;
+        };
+        double maxZ = switch (era) {
+            case SHANGHAI_2099 -> 66.0;
+            case THUNDER_RIFT -> 62.0;
+            case MODERN_KYZYL, DOG_EMPIRE -> 54.0;
+            default -> 39.0;
+        };
+        double spreadX = (era == TuvaEra.SHANGHAI_2099 || era == TuvaEra.THUNDER_RIFT) ? 16.0 : (era.index >= 5 ? 11.0 : 9.0);
 
         for (int i = 0; i < baseCount; i++) {
             double sx = ((i / (double) Math.max(1, baseCount - 1)) - 0.5) * 2.0 * spreadX + (RNG.nextDouble() - 0.5) * 2.0;
@@ -439,7 +453,12 @@ public class CampaignManager {
             }
         }
 
-        double bossZ = (era == TuvaEra.SHANGHAI_2099) ? 46.0 : (era == TuvaEra.THUNDER_RIFT ? 30.0 : 35.0);
+        double bossZ = switch (era) {
+            case SHANGHAI_2099 -> 60.0;
+            case THUNDER_RIFT -> 52.0;
+            case MODERN_KYZYL, DOG_EMPIRE -> 48.0;
+            default -> 35.0;
+        };
         if (isMiniBossWave) {
             spawnBoss(server, world, era, false, playerScale, bossZ);
         } else if (isBossWave) {
@@ -730,6 +749,7 @@ public class CampaignManager {
                 if (world instanceof ServerWorld sw) {
                     sw.spawnParticles(ParticleTypes.HEART, entity.getX(), entity.getBodyY(0.9), entity.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
                 }
+                unlockCafeForEra(sp.getServer(), sp, TuvaEra.SCYTHIAN, "Приласкал животных в скифском загоне");
                 if (completeSideQuestSlot(sp.getServer(), sp, TuvaEra.SCYTHIAN, 2, "Проверил и приласкал животных в скифском загоне")) {
                     sp.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 2));
                 }
@@ -950,8 +970,8 @@ public class CampaignManager {
         ModNetworking.sendFxToAll(server, ModNetworking.FX_THUNDER_FLASH, 0.95f, 25);
         ModNetworking.sendFxToAll(server, ModNetworking.FX_CAMERA_SHAKE, 1.4f, 25);
 
-        world.playSound(null, 0.5, 70.0, 26.0, ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 3.0f, 0.95f);
-        world.playSound(null, 0.5, 70.0, 26.0, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, 2.5f, 0.8f);
+        world.playSound(null, 0.5, 70.0, 48.0, ModSounds.SFX_RITUAL_BELL, SoundCategory.MASTER, 3.0f, 0.95f);
+        world.playSound(null, 0.5, 70.0, 48.0, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, 2.5f, 0.8f);
 
         server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
         server.getPlayerManager().broadcast(
@@ -964,7 +984,7 @@ public class CampaignManager {
         );
         server.getPlayerManager().broadcast(Text.literal("§6§m=========================================="), false);
 
-        double[][] spawnOffsets = {{-12, 18}, {12, 18}, {-12, 34}, {12, 34}};
+        double[][] spawnOffsets = {{-16, 38}, {16, 38}, {-16, 58}, {16, 58}};
         for (int i = 0; i < 4; i++) {
             BuddhistDeityEntity deity = ModEntities.BUDDHIST_DEITY.create(world);
             if (deity != null) {
@@ -1227,6 +1247,224 @@ public class CampaignManager {
         state.claimedArmorRewards.add(key);
         state.markDirty();
         return true;
+    }
+
+
+    // =========================================================================
+    // REAL IN-WORLD PHYSICAL SIDE QUEST VERIFICATION (NO INSTANT-CLICK EXPLOITS!)
+    // =========================================================================
+    public static int getCafeQuestStage(MinecraftServer server, TuvaEra era) {
+        if (server == null) return 0;
+        return CampaignState.get(server).cafeQuestStage[era.index];
+    }
+
+    public static int getErrandQuestStage(MinecraftServer server, TuvaEra era) {
+        if (server == null) return 0;
+        return CampaignState.get(server).errandQuestStage[era.index];
+    }
+
+    public static void acceptCafeQuest(MinecraftServer server, ServerPlayerEntity player, TuvaEra era, String instruction) {
+        if (server == null) return;
+        CampaignState state = CampaignState.get(server);
+        int idx = era.index;
+        if (state.cafeQuestStage[idx] >= 2) {
+            player.sendMessage(Text.literal("§a✔ Поручение кафе уже выполнено! Забирайте награду у повара!"), false);
+            return;
+        }
+        state.cafeQuestStage[idx] = 1;
+        state.markDirty();
+        server.getPlayerManager().broadcast(
+                Text.literal("§e📜 [Принято задание кафе] §f" + instruction + " §7(Следуйте по компасу и лучу частиц!)"),
+                false
+        );
+        player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.9f, 1.0f);
+    }
+
+    public static void acceptErrandQuest(MinecraftServer server, ServerPlayerEntity player, TuvaEra era, String instruction) {
+        if (server == null) return;
+        CampaignState state = CampaignState.get(server);
+        int idx = era.index;
+        if (state.errandQuestStage[idx] >= 2) {
+            player.sendMessage(Text.literal("§a✔ Это поручение уже выполнено!"), false);
+            return;
+        }
+        state.errandQuestStage[idx] = 1;
+        state.markDirty();
+        server.getPlayerManager().broadcast(
+                Text.literal("§b📜 [Принято поручение жителя] §f" + instruction),
+                false
+        );
+        player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.9f, 1.1f);
+    }
+
+    @Nullable
+    public static BlockPos getCafeObjectivePos(CampaignState state, TuvaEra era) {
+        return switch (era) {
+            case HOME -> new BlockPos(state.homePos.getX(), state.homePos.getY(), state.homePos.getZ() + 11);
+            case SCYTHIAN -> new BlockPos(-25, 64, 0);
+            case MONGOL -> new BlockPos(9, 64, 14);
+            case BELOTSARSK_1914 -> new BlockPos(-30, 65, -10);
+            case FRONT_1941 -> new BlockPos(8, 64, 15);
+            case MODERN_KYZYL -> new BlockPos(-17, 64, -26);
+            case DOG_EMPIRE -> new BlockPos(0, 64, -46);
+            case SHANGHAI_2099 -> new BlockPos(12, 64, 22);
+            case THUNDER_RIFT -> new BlockPos(0, 65, -26);
+        };
+    }
+
+    @Nullable
+    public static BlockPos getErrandObjectivePos(TuvaEra era) {
+        return switch (era) {
+            case FRONT_1941 -> new BlockPos(-12, 64, 10);
+            case SHANGHAI_2099 -> new BlockPos(-10, 64, 24);
+            case THUNDER_RIFT -> new BlockPos(-24, 64, -6);
+            default -> null;
+        };
+    }
+
+    private static void completePhysicalCafeObjective(MinecraftServer server, ServerPlayerEntity player,
+                                                      CampaignState state, TuvaEra era) {
+        int idx = era.index;
+        if (state.cafeQuestStage[idx] >= 2) return;
+        state.cafeQuestStage[idx] = 2;
+        state.cafeUnlocked[idx] = true;
+        state.markDirty();
+
+        ServerWorld sw = player.getServerWorld();
+        sw.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.2, player.getZ(), 18, 0.8, 0.6, 0.8, 0.05);
+        player.playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0f, 1.25f);
+
+        String msg = switch (era) {
+            case HOME -> "Вода из колодца набрана! Вернитесь в Чайную «Степной Очаг» за обедом!";
+            case SCYTHIAN -> "Степной чабрец у Енисея собран! Вернитесь в Трапезную юрту!";
+            case MONGOL -> "Горячий чай доставлен дозорным на вышку! Вернитесь в трактир «Алдын-Шай»!";
+            case BELOTSARSK_1914 -> "Бочки с чаем на пристани Енисея проверены! Вернитесь в Чайную 1914!";
+            case FRONT_1941 -> "Горячие котелки доставлены в окопы! Вернитесь к Повару Полевой Кухни!";
+            case MODERN_KYZYL -> "Буузы доставлены в Подъезд №1 хрущёвки! Вернитесь в кафе «Тос-Карак»!";
+            case DOG_EMPIRE -> "Приглашения доставлены к Северной Триумфальной Арке! Вернитесь в «Царский Пир»!";
+            case SHANGHAI_2099 -> "Голограмма карпа просканирована! Вернитесь в Кибер-Кафе «Неон-Шай»!";
+            case THUNDER_RIFT -> "Священный Храмовый Колокол прозвучал над обителью!";
+        };
+        server.getPlayerManager().broadcast(Text.literal("§a§l✔ [ЦЕЛЬ КВЕСТА ДОСТИГНУТА!] §f" + msg), false);
+
+        if (era != TuvaEra.HOME) {
+            completeSideQuestSlot(server, player, era, 3, msg);
+        }
+    }
+
+    private static void completePhysicalErrandObjective(MinecraftServer server, ServerPlayerEntity player,
+                                                        CampaignState state, TuvaEra era) {
+        int idx = era.index;
+        if (state.errandQuestStage[idx] >= 2) return;
+        state.errandQuestStage[idx] = 2;
+        state.cafeUnlocked[idx] = true;
+        state.markDirty();
+
+        ServerWorld sw = player.getServerWorld();
+        sw.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 18, 0.8, 0.6, 0.8, 0.05);
+        player.playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
+
+        String label = switch (era) {
+            case FRONT_1941 -> {
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    p.setHealth(p.getMaxHealth());
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 240, 1));
+                }
+                yield "Доставил полевую аптечку из ДОТа в медпалатку ТНР";
+            }
+            case SHANGHAI_2099 -> "Взломал корпоративный терминал у Башни Шанхая-2099";
+            case THUNDER_RIFT -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 600, 2));
+                yield "Совершил молитву у Золотой Ступы Обители";
+            }
+            default -> "Выполнил поручение жителя эпохи";
+        };
+        completeSideQuestSlot(server, player, era, 2, label);
+    }
+
+    private static void trackPhysicalSideQuests(MinecraftServer server, CampaignState state) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            ServerWorld sw = p.getServerWorld();
+            TuvaEra era = TuvaEra.fromWorld(sw);
+            int idx = era.index;
+
+            // 1. Track active Cafe Quest waypoint (stage == 1)
+            if (state.cafeQuestStage[idx] == 1) {
+                BlockPos target = getCafeObjectivePos(state, era);
+                if (target != null) {
+                    emitQuestBeacon(sw, target, ParticleTypes.HAPPY_VILLAGER);
+                    double dist = Math.hypot(p.getX() - (target.getX() + 0.5), p.getZ() - (target.getZ() + 0.5));
+                    if (dist <= 4.0) {
+                        completePhysicalCafeObjective(server, p, state, era);
+                    } else if (tickCounter % 20 == 0 && !(p.getVehicle() instanceof AbstractHorseEntity)) {
+                        p.sendMessage(Text.literal("§e🧭 Цель задания кафе: §f" + (int) Math.round(dist)
+                                + " м §7(X:" + target.getX() + " Z:" + target.getZ() + ")"), true);
+                    }
+                }
+            }
+
+            // 2. Track active Resident Errand waypoint (stage == 1)
+            if (state.errandQuestStage[idx] == 1) {
+                BlockPos target = getErrandObjectivePos(era);
+                if (target != null) {
+                    emitQuestBeacon(sw, target, ParticleTypes.END_ROD);
+                    double dist = Math.hypot(p.getX() - (target.getX() + 0.5), p.getZ() - (target.getZ() + 0.5));
+                    if (dist <= 4.2) {
+                        completePhysicalErrandObjective(server, p, state, era);
+                    } else if (tickCounter % 20 == 0 && state.cafeQuestStage[idx] != 1) {
+                        p.sendMessage(Text.literal("§b🧭 Цель поручения: §f" + (int) Math.round(dist)
+                                + " м §7(X:" + target.getX() + " Z:" + target.getZ() + ")"), true);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void emitQuestBeacon(ServerWorld sw, BlockPos pos, net.minecraft.particle.ParticleEffect effect) {
+        for (int h = 1; h <= 10; h += 2) {
+            sw.spawnParticles(effect, pos.getX() + 0.5, pos.getY() + h, pos.getZ() + 0.5, 2, 0.35, 0.2, 0.35, 0.02);
+        }
+    }
+
+    /**
+     * Also lets players physically right-click quest blocks (Temple Bell, Well, Tea Barrels, Terminal, Stupa)!
+     */
+    public static ActionResult onPlayerInteractBlock(PlayerEntity player, World world, Hand hand, BlockHitResult hitResult) {
+        if (!world.isClient && hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp) {
+            MinecraftServer server = sp.getServer();
+            if (server == null) return ActionResult.PASS;
+            CampaignState state = CampaignState.get(server);
+            TuvaEra era = TuvaEra.fromWorld(world);
+            int idx = era.index;
+            BlockPos clicked = hitResult.getBlockPos();
+
+            // Era VIII: Ringing the real Monastery Bell always completes Slot 3 even if clicked directly!
+            if (era == TuvaEra.THUNDER_RIFT && world.getBlockState(clicked).isOf(net.minecraft.block.Blocks.BELL)) {
+                completePhysicalCafeObjective(server, sp, state, era);
+                return ActionResult.PASS;
+            }
+
+            if (state.cafeQuestStage[idx] == 1) {
+                BlockPos target = getCafeObjectivePos(state, era);
+                if (target != null && clicked.isWithinDistance(target, 4.5)) {
+                    completePhysicalCafeObjective(server, sp, state, era);
+                }
+            }
+            if (state.errandQuestStage[idx] == 1) {
+                BlockPos target = getErrandObjectivePos(era);
+                if (target != null && clicked.isWithinDistance(target, 4.5)) {
+                    completePhysicalErrandObjective(server, sp, state, era);
+                }
+            }
+        }
+        return ActionResult.PASS;
+    }
+
+    public static boolean hasCompletedAtLeastOneSideQuest(MinecraftServer server, TuvaEra era) {
+        if (server == null) return false;
+        CampaignState state = CampaignState.get(server);
+        if (era == TuvaEra.HOME) return state.cafeUnlocked[0];
+        return state.sideQuestProgress[era.index] >= 1;
     }
 
 }
