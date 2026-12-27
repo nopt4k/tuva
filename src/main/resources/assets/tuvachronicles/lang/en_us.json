@@ -95,5 +95,12 @@
   "item.tuvachronicles.cassette_90s": "Кассета 90-х (Реликвия Эп. 14)",
   "item.tuvachronicles.lunar_crystal": "Лунный Кристалл (Реликвия Эп. 18)",
   "item.tuvachronicles.chrono_sphere": "Хроно-Сфера (Реликвия Эп. 19)",
-  "item.tuvachronicles.time_shard": "Осколок Часов Времени"
+  "item.tuvachronicles.time_shard": "Осколок Часов Времени",
+  "item.tuvachronicles.tuva_aksha": "Tuvan Aksha Coin",
+  "item.tuvachronicles.tuva_beer": "Steppe Beer",
+  "item.tuvachronicles.dark_beer": "Strong Dark Beer",
+  "item.tuvachronicles.prisoner_bond": "Captured Prisoner (Sell for Aksha!)",
+  "entity.tuvachronicles.war_mammoth": "Sayan War Mammoth",
+  "entity.tuvachronicles.war_tank": "Heavy War Tank",
+  "entity.tuvachronicles.combat_robo_dog": "Combat Robo-Dog Cerberus-X"
 }

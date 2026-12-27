@@ -51,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /**
- * Tuva Time Chronicles v8.0 Campaign Manager:
+ * Tuva Time Chronicles v9.0 Campaign Manager:
  * - 20 Historical & Sci-Fi Eras (4-5 waves each) + 10-Wave Interdimensional Void Finale!
  * - Starter 27-slot Tuvan Nomad Backpack given automatically at the start.
  * - Strict 20/20 Relic requirement to summon the 4 Buddhist Deities on the 3-Phase Final Boss!
@@ -88,6 +88,7 @@ public class CampaignManager {
             state.givenStarterBackpacks.add(key);
             state.markDirty();
             player.giveItemStack(new ItemStack(ModItems.TUVA_BACKPACK, 1));
+            player.giveItemStack(new ItemStack(ModItems.TUVA_AKSHA, 10));
             player.sendMessage(Text.literal("§6🎒 Вы получили стартовый §eТувинский Кочевой Рюкзак (27 слотов)§6! Нажмите ПКМ, чтобы открыть."), false);
         }
     }
@@ -100,7 +101,7 @@ public class CampaignManager {
         ensureStarterBackpack(server, player);
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
         syncHud(server, state, era);
-        player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v8.0] §fДобро пожаловать! В сундуке дома лежат Часы Времени и плеер. Впереди 20 эпох и Межпространство!"), false);
+        player.sendMessage(Text.literal("§6§l[Хроники Времени Тывы v9.0] §fДобро пожаловать! В сундуке дома лежат Часы Времени и плеер. Впереди 20 эпох и Межпространство!"), false);
     }
 
     public static void onPlayerRespawn(MinecraftServer server, ServerPlayerEntity player) {
@@ -476,64 +477,100 @@ public class CampaignManager {
     // =========================================================================
     private static LivingEntity spawnTacticalEraUnit(ServerWorld world, TuvaEra era, int idx, double sx, double sy, double sz) {
         int eIdx = era.index;
-        // Eras 16-20: Imperial / Cyber / Lunar / Chrono Dogs + Support Medics!
-        if (eIdx >= 16 && eIdx <= 20) {
-            if (idx % 5 == 1) {
-                HistoricalFighterEntity med = ModEntities.HISTORICAL_FIGHTER.create(world);
-                if (med != null) {
-                    med.configureClass(6, HistoricalFighterEntity.CLASS_MEDIC, false, 48 + eIdx * 1.5, 6.5, 0.30);
-                    med.setCustomName(Text.literal("§a✚ Полевой Кибер-Медик")); med.setCustomNameVisible(true);
-                    med.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
-                    world.spawnEntity(med);
-                    return med;
-                }
+
+        // HEAVY SPECIAL UNITS: War Mammoth (Eras 1-2), War Tank (Eras 12-14), Combat Robo-Dog (Eras 15-19)!
+        if ((eIdx == 1 || eIdx == 2) && idx == 0) {
+            WarMammothEntity mam = ModEntities.WAR_MAMMOTH.create(world);
+            if (mam != null) {
+                mam.setCustomName(Text.literal("§6🦣 Боевой Мамонт Саян"));
+                mam.setCustomNameVisible(true);
+                mam.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(mam);
+                return mam;
             }
+        }
+        if ((eIdx == 12 || eIdx == 13 || eIdx == 14) && idx == 0) {
+            WarTankEntity tank = ModEntities.WAR_TANK.create(world);
+            if (tank != null) {
+                tank.setCustomName(Text.literal(eIdx == 12 ? "§7🚜 Вражеский Бронетанк 1941" : "§7🚜 Боевой Танк"));
+                tank.setCustomNameVisible(true);
+                tank.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(tank);
+                return tank;
+            }
+        }
+        if (eIdx >= 15 && eIdx <= 19 && idx % 4 == 0) {
+            CombatRoboDogEntity rdog = ModEntities.COMBAT_ROBO_DOG.create(world);
+            if (rdog != null) {
+                rdog.setCustomName(Text.literal("§b🤖 Боевая Робособака «Цербер-X»"));
+                rdog.setCustomNameVisible(true);
+                rdog.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+                world.spawnEntity(rdog);
+                return rdog;
+            }
+        }
+
+        // Eras 16-20: Mix of Unique Era Humanoid Warriors (capturable!), Cyber-Dogs, Robo-Dogs & Medics!
+        if (eIdx >= 16 && eIdx <= 20 && idx % 3 == 2) {
             BipedalDogEntity dog = ModEntities.BIPEDAL_DOG.create(world);
             if (dog != null) {
                 boolean isImp = (eIdx == 16);
                 dog.configure(isImp ? BipedalDogEntity.VAR_IMPERIAL_GUARD : BipedalDogEntity.VAR_CYBER_DOG,
                         1.18f, 48 + eIdx * 2.2, 7.5 + (eIdx - 15) * 0.9, 0.33);
-                String name = switch (era) {
-                    case DOG_EMPIRE -> "§6Имперский Пёс-Гвардеец";
-                    case SHANGHAI_2099 -> "§dКибер-Пёс Шанхая";
-                    case MOON_2150 -> "§bОрбитальный Кибер-Пёс";
-                    case TIME_CRASH_2200 -> "§5Хроно-Пёс Разлома";
-                    default -> "§cГрозовой Пёс-Страж";
-                };
-                dog.setCustomName(Text.literal(name));
+                dog.setCustomName(Text.literal(isImp ? "§6Имперский Пёс-Гвардеец" : "§dКибер-Пёс"));
                 dog.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
                 world.spawnEntity(dog);
                 return dog;
             }
-            return null;
         }
 
-        // Era 15: Modern Kyzyl Shanghai Drones
-        if (era == TuvaEra.MODERN_KYZYL) {
-            HistoricalFighterEntity d = ModEntities.HISTORICAL_FIGHTER.create(world);
-            if (d != null) {
-                d.configureClass(4, HistoricalFighterEntity.CLASS_ARCHER, true, 52, 7.5, 0.33);
-                d.setCustomName(Text.literal("§bДрон-Разведчик «Шанхай-01»"));
-                d.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
-                world.spawnEntity(d);
-            }
-            return d;
-        }
-
-        // Eras 1..14: 5 Tactical Warrior Classes (FAST CAVALRY RIDER, COMBAT MEDIC, SHIELD-BEARER, ARCHER, MELEE!)
+        // EVERY SINGLE ERA (1..20) HAS ITS OWN DEDICATED UNIQUE WARRIOR SKIN (variant = eIdx - 1)!
         HistoricalFighterEntity f = ModEntities.HISTORICAL_FIGHTER.create(world);
         if (f == null) return null;
 
-        int baseSkin = (eIdx <= 4) ? 0 : (eIdx <= 8 ? 1 : (eIdx <= 11 ? 2 : 3));
-        double hpBase = 34.0 + eIdx * 2.6;
+        int eraSkin = Math.max(0, Math.min(19, eIdx - 1));
+        double hpBase = 34.0 + eIdx * 2.4;
         double dmgBase = 5.5 + eIdx * 0.35;
         int role = idx % 5;
 
-        if (role == 0) {
+        String eraTitleShort = switch (eIdx) {
+            case 1 -> "Охотник Саян";
+            case 2 -> "Воин Бронзы";
+            case 3 -> "Скифский Воин";
+            case 4 -> "Всадник Хунну";
+            case 5 -> "Тюркский Батыр";
+            case 6 -> "Страж Пор-Бажына";
+            case 7 -> "Воин Орды";
+            case 8 -> "Джунгарский Стрелок";
+            case 9 -> "Таёжный Охотник";
+            case 10 -> "Налётчик 1914";
+            case 11 -> "Боец 1921";
+            case 12 -> "Солдат 1941";
+            case 13 -> "Диверсант 70-х";
+            case 14 -> "Бандит 90-х";
+            case 15 -> "Кибер-Дрон «Шанхай-01»";
+            case 16 -> "Гвардеец Империи";
+            case 17 -> "Кибер-Штурмовик 2099";
+            case 18 -> "Лунный Десантник";
+            case 19 -> "Хроно-Рейдер 2200";
+            default -> "Фанатик Разлома";
+        };
+
+        if (eIdx == 15) {
+            // Era 15 Modern Kyzyl: Robotic Drone (cannot be captured, only destroyed!)
+            f.configureClass(14, HistoricalFighterEntity.CLASS_ARCHER, true, 52, 7.5, 0.33);
+            f.setCustomName(Text.literal("§b" + eraTitleShort));
+            f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
+            world.spawnEntity(f);
+            return f;
+        }
+
+        if (role == 0 && eIdx <= 14) {
             // FAST AGGRESSIVE CAVALRY RIDER!
-            boolean riderRanged = (eIdx >= 4 && eIdx <= 10);
-            f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_RIDER, riderRanged, hpBase + 12, dmgBase + 1.2, 0.37);
-            f.setCustomName(Text.literal("§6🐎 Элитный Всадник (" + era.id + ")")); f.setCustomNameVisible(true);
+            boolean riderRanged = (eIdx >= 4 && eIdx <= 11);
+            f.configureClass(eraSkin, HistoricalFighterEntity.CLASS_RIDER, riderRanged, hpBase + 12, dmgBase + 1.2, 0.37);
+            f.setCustomName(Text.literal("§6🐎 Всадник (" + eraTitleShort + ")"));
+            f.setCustomNameVisible(true);
             f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
             world.spawnEntity(f);
 
@@ -541,7 +578,7 @@ public class CampaignManager {
             if (mount != null) {
                 mount.setTame(true); mount.saddle(null);
                 var mSpd = mount.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED);
-                if (mSpd != null) mSpd.setBaseValue(0.36); // Fast warhorse!
+                if (mSpd != null) mSpd.setBaseValue(0.36);
                 mount.setStepHeight(1.25f);
                 mount.equipStack(EquipmentSlot.CHEST, new ItemStack(eIdx <= 4 ? Items.LEATHER_HORSE_ARMOR : (eIdx <= 9 ? Items.GOLDEN_HORSE_ARMOR : Items.IRON_HORSE_ARMOR)));
                 mount.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
@@ -550,17 +587,19 @@ public class CampaignManager {
             }
             return f;
         } else if (role == 1) {
-            f.configureClass(eIdx <= 8 ? 5 : 6, HistoricalFighterEntity.CLASS_MEDIC, false, hpBase + 6, dmgBase - 0.5, 0.30);
-            f.setCustomName(Text.literal(eIdx <= 8 ? "§a✚ Степной Знахарь-Лекарь" : "§a✚ Полевой Медик")); f.setCustomNameVisible(true);
+            f.configureClass(eIdx <= 8 ? 20 : 21, HistoricalFighterEntity.CLASS_MEDIC, false, hpBase + 6, dmgBase - 0.5, 0.30);
+            f.setCustomName(Text.literal(eIdx <= 8 ? "§a✚ Знахарь (" + eraTitleShort + ")" : "§a✚ Медик (" + eraTitleShort + ")"));
+            f.setCustomNameVisible(true);
         } else if (role == 2) {
-            f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_HEAVY, false, hpBase + 26, dmgBase + 1.5, 0.27);
-            f.setCustomName(Text.literal("§e🛡 Тяжёлый Щитоносец")); f.setCustomNameVisible(true);
+            f.configureClass(eraSkin, HistoricalFighterEntity.CLASS_HEAVY, false, hpBase + 26, dmgBase + 1.5, 0.27);
+            f.setCustomName(Text.literal("§e🛡 Щитоносец (" + eraTitleShort + ")"));
+            f.setCustomNameVisible(true);
         } else if (role == 3) {
-            f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_ARCHER, true, hpBase, dmgBase + 0.4, 0.31);
-            f.setCustomName(Text.literal(eIdx >= 9 ? "§7Стрелок-Снайпер" : "§6Степной Лучник"));
+            f.configureClass(eraSkin, HistoricalFighterEntity.CLASS_ARCHER, true, hpBase, dmgBase + 0.5, 0.31);
+            f.setCustomName(Text.literal("§6🏹 " + eraTitleShort));
         } else {
-            f.configureClass(baseSkin, HistoricalFighterEntity.CLASS_MELEE, eIdx >= 12, hpBase + 4, dmgBase + 0.8, 0.33);
-            f.setCustomName(Text.literal("§cШтурмовик Эпохи"));
+            f.configureClass(eraSkin, HistoricalFighterEntity.CLASS_MELEE, eIdx >= 12, hpBase + 4, dmgBase + 0.8, 0.33);
+            f.setCustomName(Text.literal("§c⚔ " + eraTitleShort));
         }
         f.refreshPositionAndAngles(sx, sy, sz, 180f, 0f);
         world.spawnEntity(f);
@@ -588,7 +627,8 @@ public class CampaignManager {
         }
         HistoricalFighterEntity boss = ModEntities.HISTORICAL_FIGHTER.create(world);
         if (boss != null) {
-            int skin = (era.index <= 4) ? 0 : (era.index <= 8 ? 1 : (era.index <= 11 ? 2 : (era.index <= 14 ? 3 : 4)));
+            int skin = Math.max(0, Math.min(19, era.index - 1));
+            boss.setBossNonCapturable();
             boss.configureClass(skin, HistoricalFighterEntity.CLASS_HEAVY, era.index >= 10, 120.0 + era.index * 18.0, 8.0 + era.index * 0.4, 0.32);
             String name = "§c§l⚔ ГЛАВАРЬ: " + era.title + " ⚔";
             boss.setCustomName(Text.literal(name)); boss.setCustomNameVisible(true);
@@ -604,6 +644,7 @@ public class CampaignManager {
     // =========================================================================
     public static void onServerTick(MinecraftServer server) {
         tickCounter++;
+        DrunkSystem.tickServer(server, tickCounter);
         CampaignState state = CampaignState.get(server);
         TuvaEra era = TuvaEra.byIndex(state.currentEraIndex);
 
@@ -761,12 +802,27 @@ public class CampaignManager {
         return list.isEmpty() ? null : list.get(0);
     }
 
+    public static void onEntityIncapacitated(LivingEntity entity, DamageSource source) {
+        onEntityDeath(entity, source);
+    }
+
     public static void onEntityDeath(LivingEntity entity, DamageSource source) {
         MinecraftServer server = entity.getServer();
         if (server == null) return;
         UUID id = entity.getUuid();
         mobLastPos.remove(id);
         mobStuckCount.remove(id);
+
+        // Drop Tuva Aksha currency on combat defeat!
+        if (source.getAttacker() instanceof ServerPlayerEntity killer
+                && (entity instanceof HistoricalFighterEntity || entity instanceof BipedalDogEntity
+                || entity instanceof WarMammothEntity || entity instanceof WarTankEntity || entity instanceof CombatRoboDogEntity)) {
+            int coins = (entity instanceof WarMammothEntity || entity instanceof WarTankEntity) ? 10
+                    : (entity instanceof CombatRoboDogEntity ? 6 : (1 + RNG.nextInt(3)));
+            if (!(entity instanceof HistoricalFighterEntity hf && hf.isDowned())) {
+                killer.giveItemStack(new ItemStack(ModItems.TUVA_AKSHA, coins));
+            }
+        }
 
         if (activeAmbushMobs.remove(id)) {
             if (activeAmbushMobs.isEmpty() && ambushEraIndex >= 1) {
@@ -1113,8 +1169,10 @@ public class CampaignManager {
                     emitQuestBeacon(sw, target, ParticleTypes.HAPPY_VILLAGER);
                     double dist = Math.hypot(p.getX() - (target.getX() + 0.5), p.getZ() - (target.getZ() + 0.5));
                     if (dist <= 5.0) completePhysicalCafeObjective(server, p, state, era);
-                    else if (tickCounter % 20 == 0 && !(p.getVehicle() instanceof AbstractHorseEntity))
-                        p.sendMessage(Text.literal("§e🧭 Цель задания кафе: §f" + (int) Math.round(dist) + " м §7(X:" + target.getX() + " Z:" + target.getZ() + ")"), true);
+                    else if (tickCounter % 10 == 0 && !(p.getVehicle() instanceof AbstractHorseEntity)) {
+                        String arrow = directionArrow(p, target);
+                        p.sendMessage(Text.literal("§e🧭 КАФЕ-КВЕСТ: §a" + arrow + " §f" + (int) Math.round(dist) + " м §7(X:" + target.getX() + " Z:" + target.getZ() + ")"), true);
+                    }
                 }
             }
             if (state.errandQuestStage[idx] == 1) {
@@ -1213,7 +1271,7 @@ public class CampaignManager {
         state.markDirty();
         BlockPos t = getCafeObjectivePos(state, era);
         String coords = (t != null) ? " §7(X:" + t.getX() + " Z:" + t.getZ() + ")" : "";
-        server.getPlayerManager().broadcast(Text.literal("§e📜 [Принято задание кафе] §f" + instruction + coords), false);
+        server.getPlayerManager().broadcast(Text.literal("§e📜 [ЗАДАНИЕ КАФЕ ПРИНЯТО!] §f" + instruction + coords + " §a(Следуйте за зелёным лучом и стрелкой внизу экрана!)"), false);
         player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.9f, 1.0f);
     }
 
@@ -1307,5 +1365,16 @@ public class CampaignManager {
                 : ("Врагов осталось: " + activeWaveMobs.size());
         ModNetworking.syncHudToAll(server, era.index, state.currentWave, era.totalWaves, state.eraCompleted,
                 state.sideQuestProgress[era.index], 5, stLine);
+    }
+
+    private static String directionArrow(ServerPlayerEntity p, BlockPos target) {
+        double dx = (target.getX() + 0.5) - p.getX();
+        double dz = (target.getZ() + 0.5) - p.getZ();
+        double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+        double rel = ((targetYaw - p.getYaw()) % 360.0 + 540.0) % 360.0 - 180.0;
+        if (Math.abs(rel) <= 35.0) return "⬆ ВПЕРЁД";
+        if (rel > 35.0 && rel < 135.0) return "➡ ПРАВЕЕ";
+        if (rel < -35.0 && rel > -135.0) return "⬅ ЛЕВЕЕ";
+        return "⬇ РАЗВЕРНИСЬ";
     }
 }

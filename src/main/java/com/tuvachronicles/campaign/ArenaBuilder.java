@@ -141,6 +141,8 @@ public class ArenaBuilder {
             chest.setStack(8, new ItemStack(ModItems.TUVA_BACKPACK, 1));
             chest.setStack(9, new ItemStack(ModItems.TUVA_BACKPACK, 1));
             chest.setStack(10, new ItemStack(ModItems.TUVA_BACKPACK, 1));
+            chest.setStack(11, new ItemStack(ModItems.TUVA_AKSHA, 15));
+            chest.setStack(12, new ItemStack(ModItems.TUVA_BEER, 3));
         }
         spawnLabel(world, ox - 0.5, oy + 1.4, oz - 3.5, "§6§l✦ СУНДУК ДОМА: РЮКЗАКИ, ЧАСЫ ВРЕМЕНИ И ПЛЕЕР «КЫЗЫЛ-БИТ» ✦");
 
@@ -148,6 +150,7 @@ public class ArenaBuilder {
         buildTimberCabin(world, ox - 16, oy, oz + 18, 7, 7, Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, false);
         buildTimberCabin(world, ox + 16, oy, oz + 18, 7, 7, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, false);
         buildCafeCabin(world, ox - 15, oy, oz + 3, "§6§l☕ ЧАЙНАЯ «СТЕПНОЙ ОЧАГ» ☕");
+        buildEraShop(world, ox + 15, oy, oz + 12, 0, "ЛАВКА РОДНОЙ ДЕРЕВНИ");
         buildVillageWell(world, ox, oy, oz + 13);
         spawnLabel(world, ox + 0.5, oy + 3.4, oz + 13.5, "§b✦ КОЛОДЕЦ ДЕРЕВНИ (Квест Чайной) ✦");
 
@@ -242,6 +245,7 @@ public class ArenaBuilder {
         buildYurt(world, -16, y, 7,   Blocks.WHITE_WOOL, Blocks.YELLOW_WOOL, false);
         buildYurt(world, 16,  y, 7,   Blocks.WHITE_WOOL, Blocks.RED_WOOL, true);
         spawnLabel(world, 16.5, y + 5.8, 7.5, "§6§l🍖 КОЧЕВАЯ ТРАПЕЗНАЯ ЮРТА 🍖");
+        buildEraShop(world, -16, y, 12, 3, "СКИФСКИЙ ТОРГОВЫЙ ШАТЁР");
 
         set(world, 0, y, 0, Blocks.CAMPFIRE);
         fill(world, -22, y, 15, -6, y + 2, 15, Blocks.SPRUCE_LOG);
@@ -329,6 +333,7 @@ public class ArenaBuilder {
         buildYurt(world, 20,  y, 7,   Blocks.WHITE_WOOL, Blocks.CYAN_WOOL, false);
         buildYurt(world, -11, y, 7,   Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, true);
         spawnLabel(world, -10.5, y + 5.8, 7.5, "§6§l☕ ЮРТА-ТРАКТИР «АЛДЫН-ШАЙ» ☕");
+        buildEraShop(world, 16, y, 12, 7, "КУПЕЧЕСКАЯ ЛАВКА ОРДЫ");
 
         buildWatchtower(world, -9, y, 16);
         buildWatchtower(world, 9, y, 16);
@@ -403,6 +408,7 @@ public class ArenaBuilder {
         buildTimberCabin(world, 18,  y, -8,  7, 7, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, false);
         buildTimberCabin(world, 18,  y, 7,   7, 7, Blocks.OAK_PLANKS,    Blocks.SPRUCE_PLANKS,   false);
         buildCafeCabin(world, -15, y, 8, "§e§l☕ ЧАЙНАЯ «У ЕНИСЕЯ» (1914) ☕");
+        buildEraShop(world, 14, y, 12, 10, "МАГАЗИН БЕЛОЦАРСКА 1914");
 
         // Convoy Wagon
         fill(world, 7, y, 5, 11, y, 10, Blocks.OAK_PLANKS);
@@ -486,6 +492,7 @@ public class ArenaBuilder {
         buildTimberCabin(world, 22,  y, -9,  7, 7, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, false);
         buildTimberCabin(world, -22, y, 5,   7, 7, Blocks.SPRUCE_PLANKS,   Blocks.DARK_OAK_PLANKS, false);
         buildCafeCabin(world, 20, y, 5, "§a§l🍲 ПОЛЕВАЯ КУХНЯ ТНР (1941) 🍲");
+        buildEraShop(world, -16, y, 12, 12, "ВОЕНТОРГ ТНР 1941");
 
         // Medical Tent
         fill(world, -15, y, -2, -9, y + 3, 4, Blocks.WHITE_WOOL);
@@ -636,6 +643,7 @@ public class ArenaBuilder {
 
         // Furnished Кафе «Тос-Карак» (18, y, 6) & Ларёк «Минусинск» (-16, y, 8)
         buildModernCafe(world, 18, y, 6, "§6§l🥟 КАФЕ «ТОС-КАРАК» (БУУЗЫ И ШАЙ) 🥟", Blocks.RED_TERRACOTTA, Blocks.YELLOW_CONCRETE);
+        buildEraShop(world, -16, y, 16, 15, "МАГАЗИН «ПРОДУКТЫ И ПИВАСИК»");
 
         fill(world, -19, y, 5, -13, y + 3, 11, Blocks.BLUE_CONCRETE);
         fill(world, -18, y, 6, -14, y + 2, 10, Blocks.AIR);
@@ -773,6 +781,7 @@ public class ArenaBuilder {
 
         // Furnished Grand Imperial Cafe «Царский Пир» (18, y, 6)
         buildModernCafe(world, 18, y, 6, "§6§l👑 ИМПЕРСКОЕ КАФЕ «ЦАРСКИЙ ПИР» 👑", Blocks.QUARTZ_BLOCK, Blocks.GOLD_BLOCK);
+        buildEraShop(world, -16, y, 16, 16, "ИМПЕРСКИЙ ТОРГОВЫЙ ДОМ");
 
         // 6 SLEEK HOVERING GOLDEN IMPERIAL LIMOS + 2 PARKED ROYAL CARS!
         buildSleekHoverCar(world, -5, y + 6,  -56, Blocks.GOLD_BLOCK,   Blocks.QUARTZ_STAIRS, Blocks.QUARTZ_SLAB, Blocks.SEA_LANTERN, true);
@@ -882,6 +891,7 @@ public class ArenaBuilder {
 
         // Furnished Кибер-Кафе «Неон-Шай 2099» (18, y, 8)
         buildModernCafe(world, 18, y, 8, "§d§l⚡ КИБЕР-КАФЕ «НЕОН-ШАЙ 2099» ⚡", Blocks.POLISHED_BLACKSTONE, Blocks.CYAN_CONCRETE);
+        buildEraShop(world, -16, y, 16, 17, "КИБЕР-МАРКЕТ 2099");
 
         // =====================================================================
         // COLOSSAL 58-BLOCK-TALL ARASAKA-STYLE MEGA-TOWER (x = -24..24, z = 28..74!)
@@ -1038,6 +1048,7 @@ public class ArenaBuilder {
         set(world, rx, y + 7, rz, Blocks.GOLD_BLOCK);
         set(world, rx, y + 8, rz, Blocks.END_ROD);
         spawnLabel(world, rx + 0.5, y + 9.6, rz + 0.5, "§6§l☸ ЗОЛОТАЯ СТУПА • МОЛИТВА И НЕБЕСНАЯ МАНДАЛА ☸");
+        buildEraShop(world, 14, y, 6, 20, "ЛАВКА ВЫСОКОГОРНОЙ ОБИТЕЛИ");
         for (int[] cs : new int[][]{{-32,-12},{-16,-12},{-32,0},{-16,0}}) {
             set(world, cs[0], y, cs[1], Blocks.GOLD_BLOCK);
             set(world, cs[0], y + 1, cs[1], Blocks.QUARTZ_BLOCK);
@@ -1514,24 +1525,125 @@ public class ArenaBuilder {
     }
 
     static void buildCafeCabin(ServerWorld w, int cx, int y, int cz, String label) {
-        buildTimberCabin(w, cx, y, cz, 9, 7, Blocks.OAK_PLANKS, Blocks.RED_TERRACOTTA, true);
-        spawnLabel(w, cx + 0.5, y + 5.6, cz + 0.5, label);
+        int rx = 5, rz = 4;
+        // Warm checkered wood/brick patio floor
+        for (int x = cx - rx; x <= cx + rx; x++) {
+            for (int z = cz - rz; z <= cz + rz + 3; z++) {
+                boolean pat = ((x + z) & 1) == 0;
+                set(w, x, y - 1, z, z > cz + rz ? Blocks.SPRUCE_PLANKS : (pat ? Blocks.OAK_PLANKS : Blocks.STRIPPED_BIRCH_LOG));
+            }
+        }
+        // Timber walls + corner pillars + warm panoramic windows
+        for (int h = 0; h <= 3; h++) {
+            for (int x = cx - rx; x <= cx + rx; x++) { set(w, x, y + h, cz - rz, Blocks.SPRUCE_PLANKS); set(w, x, y + h, cz + rz, Blocks.OAK_PLANKS); }
+            for (int z = cz - rz; z <= cz + rz; z++) { set(w, cx - rx, y + h, z, Blocks.OAK_PLANKS); set(w, cx + rx, y + h, z, Blocks.OAK_PLANKS); }
+            set(w, cx - rx, y + h, cz - rz, Blocks.DARK_OAK_LOG); set(w, cx + rx, y + h, cz - rz, Blocks.DARK_OAK_LOG);
+            set(w, cx - rx, y + h, cz + rz, Blocks.DARK_OAK_LOG); set(w, cx + rx, y + h, cz + rz, Blocks.DARK_OAK_LOG);
+        }
+        fill(w, cx - rx + 1, y, cz - rz + 1, cx + rx - 1, y + 3, cz + rz - 1, Blocks.AIR);
+        // Gabled warm terracotta & dark-oak roof + smoking brick chimney!
+        fill(w, cx - rx - 1, y + 4, cz - rz - 1, cx + rx + 1, y + 4, cz + rz + 1, Blocks.RED_TERRACOTTA);
+        fill(w, cx - rx,     y + 5, cz - rz,     cx + rx,     y + 5, cz + rz,     Blocks.DARK_OAK_SLAB);
+        fill(w, cx - rx + 1, y + 4, cz - rz + 1, cx - rx + 1, y + 7, cz - rz + 1, Blocks.BRICKS);
+        set(w, cx - rx + 1, y + 8, cz - rz + 1, Blocks.CAMPFIRE); // Cozy rising chimney smoke!
+        // Wide inviting double doorway & bright windows
+        fill(w, cx - 1, y, cz + rz, cx + 1, y + 2, cz + rz, Blocks.AIR);
+        for (int wx : new int[]{cx - 3, cx - 2, cx + 2, cx + 3}) {
+            set(w, wx, y + 1, cz + rz, Blocks.GLASS_PANE); set(w, wx, y + 2, cz + rz, Blocks.GLASS_PANE);
+        }
+        // Iconic Red & White Striped Awning over an outdoor patio dining terrace!
+        for (int x = cx - rx; x <= cx + rx; x++) {
+            set(w, x, y + 3, cz + rz + 1, ((x & 1) == 0) ? Blocks.RED_WOOL : Blocks.WHITE_WOOL);
+            set(w, x, y + 2, cz + rz + 2, ((x & 1) == 0) ? Blocks.RED_CARPET : Blocks.WHITE_CARPET);
+        }
+        set(w, cx - rx, y, cz + rz + 2, Blocks.OAK_FENCE); set(w, cx - rx, y + 1, cz + rz + 2, Blocks.LANTERN);
+        set(w, cx + rx, y, cz + rz + 2, Blocks.OAK_FENCE); set(w, cx + rx, y + 1, cz + rz + 2, Blocks.LANTERN);
+        // Outdoor patio tables with flower pots!
+        set(w, cx - 3, y, cz + rz + 2, Blocks.SPRUCE_FENCE); set(w, cx - 3, y + 1, cz + rz + 2, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx + 3, y, cz + rz + 2, Blocks.SPRUCE_FENCE); set(w, cx + 3, y + 1, cz + rz + 2, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx - 4, y, cz + rz + 1, Blocks.POTTED_POPPY); set(w, cx + 4, y, cz + rz + 1, Blocks.POTTED_DANDELION);
+        // Rich Cozy Cafe Interior: Bar counter, barrels, smoker, cauldron, booths & warm chandeliers!
+        fill(w, cx - 3, y, cz - 2, cx + 3, y, cz - 2, Blocks.SPRUCE_SLAB);
+        set(w, cx - 3, y, cz - 3, Blocks.SMOKER); set(w, cx - 1, y, cz - 3, Blocks.BARREL);
+        set(w, cx + 1, y, cz - 3, Blocks.CAULDRON); set(w, cx + 3, y, cz - 3, Blocks.BARREL);
+        set(w, cx - 3, y, cz + 1, Blocks.OAK_FENCE); set(w, cx - 3, y + 1, cz + 1, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx + 3, y, cz + 1, Blocks.OAK_FENCE); set(w, cx + 3, y + 1, cz + 1, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx - 2, y, cz + 1, Blocks.SPRUCE_STAIRS); set(w, cx + 2, y, cz + 1, Blocks.SPRUCE_STAIRS);
+        set(w, cx - 2, y + 3, cz, Blocks.LANTERN); set(w, cx + 2, y + 3, cz, Blocks.LANTERN);
+        spawnLabel(w, cx + 0.5, y + 6.6, cz + 0.5, label);
     }
 
     static void buildModernCafe(ServerWorld w, int cx, int y, int cz, String label, Block wall, Block trim) {
-        int rx = 4, rz = 4;
-        fill(w, cx - rx, y - 1, cz - rz, cx + rx, y - 1, cz + rz, Blocks.POLISHED_ANDESITE);
-        fill(w, cx - rx, y, cz - rz, cx + rx, y + 4, cz + rz, wall);
-        fill(w, cx - rx + 1, y, cz - rz + 1, cx + rx - 1, y + 3, cz + rz - 1, Blocks.AIR);
-        fill(w, cx - rx, y + 4, cz - rz, cx + rx, y + 4, cz + rz, trim);
-        fill(w, cx - rx, y + 1, cz - 2, cx - rx, y + 2, cz + 2, Blocks.GLASS);
-        set(w, cx - rx, y, cz, Blocks.AIR); set(w, cx - rx, y + 1, cz, Blocks.AIR);
-        fill(w, cx + 2, y, cz - 2, cx + 2, y, cz + 2, Blocks.SMOOTH_QUARTZ);
-        set(w, cx + 3, y, cz - 1, Blocks.SMOKER); set(w, cx + 3, y, cz + 1, Blocks.CAULDRON);
-        set(w, cx - 1, y, cz - 2, Blocks.OAK_FENCE); set(w, cx - 1, y + 1, cz - 2, Blocks.OAK_PRESSURE_PLATE);
-        set(w, cx - 1, y, cz + 2, Blocks.OAK_FENCE); set(w, cx - 1, y + 1, cz + 2, Blocks.OAK_PRESSURE_PLATE);
-        set(w, cx, y + 3, cz, Blocks.SEA_LANTERN);
-        spawnLabel(w, cx + 0.5, y + 5.8, cz + 0.5, label);
+        int rx = 5, rz = 5;
+        // Stylish checkered bistro tile floor + extended street terrace!
+        for (int x = cx - rx - 2; x <= cx + rx; x++) {
+            for (int z = cz - rz; z <= cz + rz; z++) {
+                boolean pat = ((x + z) & 1) == 0;
+                set(w, x, y - 1, z, pat ? Blocks.QUARTZ_BLOCK : Blocks.POLISHED_ANDESITE);
+            }
+        }
+        fill(w, cx - rx, y, cz - rz, cx + rx, y + 5, cz + rz, wall);
+        fill(w, cx - rx + 1, y, cz - rz + 1, cx + rx - 1, y + 4, cz + rz - 1, Blocks.AIR);
+        // Architectural two-tier roof cornice + glowing trim!
+        fill(w, cx - rx - 1, y + 5, cz - rz - 1, cx + rx + 1, y + 5, cz + rz + 1, trim);
+        fill(w, cx - rx,     y + 6, cz - rz,     cx + rx,     y + 6, cz + rz,     Blocks.SMOOTH_STONE_SLAB);
+        // Big panoramic glass storefront + wide glass doors
+        fill(w, cx - rx, y + 1, cz - 3, cx - rx, y + 3, cz + 3, Blocks.GLASS);
+        fill(w, cx - rx, y, cz - 1, cx - rx, y + 2, cz + 1, Blocks.AIR);
+        // Striped Bistro Canopy over outdoor street seating terrace!
+        for (int z = cz - 4; z <= cz + 4; z++) {
+            set(w, cx - rx - 1, y + 3, z, ((z & 1) == 0) ? trim : Blocks.WHITE_CONCRETE);
+            set(w, cx - rx - 2, y + 3, z, ((z & 1) == 0) ? trim : Blocks.WHITE_CONCRETE);
+        }
+        // Outdoor bistro tables & potted plants!
+        set(w, cx - rx - 2, y, cz - 3, Blocks.IRON_BARS); set(w, cx - rx - 2, y + 1, cz - 3, Blocks.WHITE_CARPET);
+        set(w, cx - rx - 2, y, cz + 3, Blocks.IRON_BARS); set(w, cx - rx - 2, y + 1, cz + 3, Blocks.WHITE_CARPET);
+        set(w, cx - rx - 1, y, cz - 4, Blocks.POTTED_OXEYE_DAISY); set(w, cx - rx - 1, y, cz + 4, Blocks.POTTED_POPPY);
+        // Stylish Interior: Bar counter, coffee/tea machines, glowing chandeliers & cozy booths!
+        fill(w, cx + 2, y, cz - 3, cx + 2, y, cz + 3, Blocks.SMOOTH_QUARTZ);
+        set(w, cx + 3, y, cz - 2, Blocks.SMOKER); set(w, cx + 3, y, cz, Blocks.BREWING_STAND); set(w, cx + 3, y, cz + 2, Blocks.CAULDRON);
+        set(w, cx + 3, y + 1, cz - 3, Blocks.BARREL); set(w, cx + 3, y + 1, cz + 3, Blocks.BARREL);
+        set(w, cx - 2, y, cz - 3, Blocks.OAK_FENCE); set(w, cx - 2, y + 1, cz - 3, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx - 2, y, cz + 3, Blocks.OAK_FENCE); set(w, cx - 2, y + 1, cz + 3, Blocks.OAK_PRESSURE_PLATE);
+        set(w, cx - 1, y + 4, cz - 2, Blocks.SEA_LANTERN); set(w, cx - 1, y + 4, cz + 2, Blocks.SEA_LANTERN);
+        set(w, cx + 2, y + 4, cz, Blocks.SEA_LANTERN);
+        spawnLabel(w, cx + 0.5, y + 7.4, cz + 0.5, label);
+    }
+
+    /**
+     * Dedicated Era Shop / Market Pavilion («Магазин Эпохи») where players spend Акша
+     * on Beer («Пивасик»), Food, Gear, and Ransom/Sell Prisoners!
+     */
+    static void buildEraShop(ServerWorld w, int cx, int y, int cz, int eraIndex, String shopTitle) {
+        int rx = 4, rz = 3;
+        boolean futuristic = (eraIndex >= 17);
+        boolean modern = (eraIndex >= 13 && eraIndex < 17);
+        Block wall = futuristic ? Blocks.POLISHED_BLACKSTONE : (modern ? Blocks.WHITE_CONCRETE : Blocks.SPRUCE_PLANKS);
+        Block accent = futuristic ? Blocks.CYAN_CONCRETE : (eraIndex == 16 ? Blocks.GOLD_BLOCK : (modern ? Blocks.BLUE_CONCRETE : Blocks.YELLOW_WOOL));
+        Block pillar = futuristic ? Blocks.CYAN_CONCRETE : (modern ? Blocks.GRAY_CONCRETE : Blocks.DARK_OAK_LOG);
+
+        fill(w, cx - rx, y - 1, cz - rz, cx + rx, y - 1, cz + rz + 2, modern || futuristic ? Blocks.SMOOTH_STONE : Blocks.OAK_PLANKS);
+        for (int h = 0; h <= 3; h++) {
+            for (int x = cx - rx; x <= cx + rx; x++) set(w, x, y + h, cz - rz, wall);
+            for (int z = cz - rz; z <= cz + rz; z++) { set(w, cx - rx, y + h, z, wall); set(w, cx + rx, y + h, z, wall); }
+            set(w, cx - rx, y + h, cz - rz, pillar); set(w, cx + rx, y + h, cz - rz, pillar);
+            set(w, cx - rx, y + h, cz + rz, pillar); set(w, cx + rx, y + h, cz + rz, pillar);
+        }
+        // Striped market awning roof!
+        for (int x = cx - rx - 1; x <= cx + rx + 1; x++) {
+            for (int z = cz - rz - 1; z <= cz + rz + 1; z++) {
+                set(w, x, y + 4, z, ((x & 1) == 0) ? accent : Blocks.WHITE_WOOL);
+            }
+        }
+        // Front sales counter + shelves + lanterns + display chests!
+        fill(w, cx - rx + 1, y, cz + rz - 1, cx + rx - 1, y, cz + rz - 1, modern || futuristic ? Blocks.QUARTZ_SLAB : Blocks.OAK_SLAB);
+        set(w, cx - 2, y, cz - 2, Blocks.BARREL); set(w, cx, y, cz - 2, Blocks.BOOKSHELF); set(w, cx + 2, y, cz - 2, Blocks.BARREL);
+        set(w, cx - 2, y + 3, cz, futuristic ? Blocks.SEA_LANTERN : Blocks.LANTERN);
+        set(w, cx + 2, y + 3, cz, futuristic ? Blocks.SEA_LANTERN : Blocks.LANTERN);
+        spawnLabel(w, cx + 0.5, y + 5.8, cz + 0.5, "§6§l💰 " + shopTitle + " (АКША • ПИВАСИК) 💰");
+
+        int shopSkin = futuristic ? 21 : (eraIndex == 16 ? 19 : (modern ? 16 : 9));
+        spawnStoryNpc(w, cx + 0.5, y, cz + rz + 1.5, shopSkin, "era_shop_" + eraIndex, "§6§lТорговец Магазина §7[ПКМ: Купить / Продать Пленных]");
     }
 
     static void buildYurt(ServerWorld world, int cx, int y, int cz, Block wall, Block accent, boolean furnishCafe) {

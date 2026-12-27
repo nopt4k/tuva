@@ -38,6 +38,24 @@ public class DialogueManager {
             return;
         }
 
+        // ERA SHOPKEEPER NPC (Local Currency Акша + Beer + Food + Sell Prisoners!)
+        if (dialogueId.startsWith("era_shop_")) {
+            int bal = countItem(player, ModItems.TUVA_AKSHA);
+            int pris = countItem(player, ModItems.PRISONER_BOND);
+            ModNetworking.sendOpenDialogue(player, dialogueId,
+                    "Торговец Магазина Тывы", "МАГАЗИН • У ВАС: " + bal + " АКША" + (pris > 0 ? " | ПЛЕННЫХ: " + pris : ""), 0xFFFFCA28,
+                    "Экии, заходи в наш магазин! Плати местной валютой — Тувинским Акша (падают с врагов и даются за выкуп пленных). У нас есть пенный пивасик, буузы, чай (чтобы протрезветь) и золотые яблоки!",
+                    List.of(
+                            new DialogueOption("🍺 Купить «Степной Пивасик» (3 Акша)", "shop_buy_beer"),
+                            new DialogueOption("🍺 Купить «Крепкий Тёмный Пивасик» (5 Акша)", "shop_buy_dark_beer"),
+                            new DialogueOption("🥟 Купить Буузы x3 (4 Акша) / 🍵 Чай x2 от опьянения (3 Акша)", "shop_buy_combo"),
+                            new DialogueOption("🍎 Купить Золотое Яблоко (8 Акша)", "shop_buy_gapple"),
+                            new DialogueOption("💰 Продать Пленника в Магазин (+20 Акша!)", "sell_prisoner_shop"),
+                            new DialogueOption("Выйти из магазина", "close")
+                    ));
+            return;
+        }
+
         // POSITIVE CIVILIAN NPCs (Available across all 20 eras!)
         if ("civ_positive_musician".equals(dialogueId)) {
             ModNetworking.sendOpenDialogue(player, dialogueId,
@@ -70,13 +88,14 @@ public class DialogueManager {
                 ModNetworking.sendOpenDialogue(player, dialogueId,
                         "Притихший Хулиган", "НЕГАТИВНЫЙ ГРАЖДАНСКИЙ • ПРОУЧЕН", 0xFF90A4AE,
                         "Эй, ладно-ладно, хватит! Вы уже разнесли моих дружков, больше не лезу...",
-                        List.of(new DialogueOption("То-то же!", "close")));
+                        List.of(new DialogueOption("💰 Продать Пленника за ВЫКУП (+30 Акша!)", "sell_prisoner_enemy"), new DialogueOption("То-то же!", "close")));
             } else {
                 ModNetworking.sendOpenDialogue(player, dialogueId,
                         "Подозрительный Тип", "НЕГАТИВНЫЙ ГРАЖДАНСКИЙ • ОПАСНО!", 0xFFEF5350,
                         "Чего вылупились, приезжие?! Думаете, самые смелые тут со своими часами и рюкзаками? Попробуй только возразить — мои ребята сейчас живо с вами разберутся!",
                         List.of(
                                 new DialogueOption("⚔ Дать отпор! (Начать засаду — 5-й доп. квест!)", "neg_ambush_" + era.index),
+                                new DialogueOption("💰 Продать им Пленника за ВЫКУП (+30 Акша!)", "sell_prisoner_enemy"),
                                 new DialogueOption("Ладно, уходим отсюда...", "close")
                         ));
             }
@@ -137,7 +156,8 @@ public class DialogueManager {
                             "Повар Местного Кафе", era.title + " • НУЖЕН КВЕСТ", 0xFFFF9800,
                             "Бесплатный тувинский обед (1 раз на игрока) выдаю только за работу! Возьми у меня задание кафе (дойди до отмеченной точки по лучу частиц) — или помоги жителям / победи засаду!",
                             List.of(
-                                    new DialogueOption("🍲 Взять задание кафе (отметить цель на карте!)", "gen_cafe_task_" + era.index),
+                                    new DialogueOption("📋 ВЗЯТЬ ЗАДАНИЕ КАФЕ (включится зелёный луч и стрелка!)", "gen_cafe_task_" + era.index),
+                                    new DialogueOption("🥟 Купить обед + пивасик сразу за 5 Акша", "shop_buy_cafe_meal"),
                                     new DialogueOption("Зайду позже!", "close")
                             ));
                 }
@@ -342,8 +362,10 @@ public class DialogueManager {
         if (!unlocked) {
             ModNetworking.sendOpenDialogue(player, "chef_" + era.index, name, qStage == 1 ? "ЗАДАНИЕ В ПРОЦЕССЕ" : "НУЖНО ВЫПОЛНИТЬ КВЕСТ", 0xFFFF9800,
                     qStage == 1 ? "Ты ещё не дошёл до цели задания! " + questHint : "Бесплатный обед (1 раз) только за помощь! " + questHint,
-                    qStage == 1 ? List.of(new DialogueOption("Уже иду к цели!", "close"))
-                            : List.of(new DialogueOption("🍲 Взять задание кафе (отметить лучом!)", taskAction), new DialogueOption("Позже!", "close")));
+                    qStage == 1 ? List.of(new DialogueOption("📋 Показать координаты цели ещё раз", taskAction), new DialogueOption("🥟 Купить обед за 5 Акша", "shop_buy_cafe_meal"), new DialogueOption("Уже бегу к цели!", "close"))
+                            : List.of(new DialogueOption("📋 ВЗЯТЬ ЗАДАНИЕ КАФЕ (включится зелёный луч и стрелка!)", taskAction),
+                                    new DialogueOption("🥟 Купить обед + пивасик сразу за 5 Акша", "shop_buy_cafe_meal"),
+                                    new DialogueOption("Позже!", "close")));
         } else if (claimed) {
             List<DialogueOption> opts = (armorAction != null)
                     ? List.of(new DialogueOption(armorLabel, armorAction), new DialogueOption("Спасибо!", "close"))
@@ -377,6 +399,60 @@ public class DialogueManager {
 
     public static void handleChoice(MinecraftServer server, ServerPlayerEntity player, String dialogueId, String actionId) {
         if ("close".equals(actionId)) return;
+
+        // SHOP PURCHASES & PRISONER RANSOM!
+        if ("shop_buy_beer".equals(actionId)) {
+            if (takeItem(player, ModItems.TUVA_AKSHA, 3)) {
+                player.giveItemStack(new ItemStack(ModItems.TUVA_BEER, 1));
+                player.sendMessage(Text.literal("§6🍺 Куплен «Степной Пивасик» за 3 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cНедостаточно Акша! Нужно 3 Акша."), false);
+            return;
+        }
+        if ("shop_buy_dark_beer".equals(actionId)) {
+            if (takeItem(player, ModItems.TUVA_AKSHA, 5)) {
+                player.giveItemStack(new ItemStack(ModItems.DARK_BEER, 1));
+                player.sendMessage(Text.literal("§6🍺 Куплен «Крепкий Тёмный Пивасик» за 5 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cНедостаточно Акша! Нужно 5 Акша."), false);
+            return;
+        }
+        if ("shop_buy_combo".equals(actionId)) {
+            if (takeItem(player, ModItems.TUVA_AKSHA, 6)) {
+                player.giveItemStack(new ItemStack(ModItems.TUVA_BUUZA, 3));
+                player.giveItemStack(new ItemStack(ModItems.TUVA_TEA, 2));
+                player.sendMessage(Text.literal("§a🥟 Куплены Буузы x3 и Сүттүг шай x2 за 6 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cНедостаточно Акша! Нужно 6 Акша."), false);
+            return;
+        }
+        if ("shop_buy_cafe_meal".equals(actionId)) {
+            if (takeItem(player, ModItems.TUVA_AKSHA, 5)) {
+                player.giveItemStack(new ItemStack(ModItems.TUVA_BUUZA, 2));
+                player.giveItemStack(new ItemStack(ModItems.TUVA_SOGAJA, 2));
+                player.giveItemStack(new ItemStack(ModItems.TUVA_BEER, 1));
+                player.sendMessage(Text.literal("§6🥟 Куплен сытный обед и пивасик за 5 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cНедостаточно Акша! Нужно 5 Акша (или возьми бесплатное задание кафе!)."), false);
+            return;
+        }
+        if ("shop_buy_gapple".equals(actionId)) {
+            if (takeItem(player, ModItems.TUVA_AKSHA, 8)) {
+                player.giveItemStack(new ItemStack(Items.GOLDEN_APPLE, 1));
+                player.sendMessage(Text.literal("§6🍎 Куплено Золотое Яблоко за 8 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cНедостаточно Акша! Нужно 8 Акша."), false);
+            return;
+        }
+        if ("sell_prisoner_shop".equals(actionId)) {
+            if (takeItem(player, ModItems.PRISONER_BOND, 1)) {
+                player.giveItemStack(new ItemStack(ModItems.TUVA_AKSHA, 20));
+                player.sendMessage(Text.literal("§a💰 Вы сдали Пленника в Магазин и получили §6+20 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cУ вас нет взятых в плен врагов! (Когда враг упадёт раненым — нажмите по нему ПКМ!)"), false);
+            return;
+        }
+        if ("sell_prisoner_enemy".equals(actionId)) {
+            if (takeItem(player, ModItems.PRISONER_BOND, 1)) {
+                player.giveItemStack(new ItemStack(ModItems.TUVA_AKSHA, 30));
+                player.sendMessage(Text.literal("§6💰 [ВЫКУП!] §fВражеский переговорщик выкупил своего бойца за §e+30 Акша!"), false);
+            } else player.sendMessage(Text.literal("§cУ вас нет пленников для выкупа! (Раните человека-врага, пока он не упадёт, и нажмите ПКМ!)"), false);
+            return;
+        }
 
         // Positive Civilian Buffs
         if ("pos_musician_buff".equals(actionId)) {
@@ -582,5 +658,28 @@ public class DialogueManager {
             default -> {}
         }
         p.sendMessage(Text.literal("§a⚔ Выдано снаряжение: " + era.title + "!"), false);
+    }
+
+    private static int countItem(ServerPlayerEntity p, net.minecraft.item.Item item) {
+        int total = 0;
+        for (int i = 0; i < p.getInventory().size(); i++) {
+            ItemStack st = p.getInventory().getStack(i);
+            if (st.isOf(item)) total += st.getCount();
+        }
+        return total;
+    }
+
+    private static boolean takeItem(ServerPlayerEntity p, net.minecraft.item.Item item, int count) {
+        if (countItem(p, item) < count) return false;
+        int rem = count;
+        for (int i = 0; i < p.getInventory().size() && rem > 0; i++) {
+            ItemStack st = p.getInventory().getStack(i);
+            if (st.isOf(item)) {
+                int take = Math.min(rem, st.getCount());
+                st.decrement(take);
+                rem -= take;
+            }
+        }
+        return true;
     }
 }

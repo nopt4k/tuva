@@ -112,7 +112,12 @@ public class BipedalDogEntity extends HostileEntity implements GeoEntity {
             if (this.getWorld() instanceof ServerWorld sw) sw.spawnParticles(ParticleTypes.ENCHANT, this.getX(), this.getY() + 2.5, this.getZ(), 12, 1.5, 1.5, 1.5, 0.1);
             return false;
         }
-        return super.damage(source, amount);
+        boolean ok = super.damage(source, amount);
+        if (ok && !this.getWorld().isClient) {
+            if (getVariant() >= VAR_CYBER_DOG && getVariant() != VAR_TITAN_DOG) BloodFx.splashRobotSparks(this, 1);
+            else BloodFx.splashBlood(this, 1);
+        }
+        return ok;
     }
 
     @Override public void tick() {

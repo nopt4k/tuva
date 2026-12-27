@@ -470,6 +470,7 @@ public class NewErasBuilder {
         ArenaBuilder.spawnStoryNpc(w, -8.5,  y, -4.5, citizenSkin, "generic_help_" + era.index,  "§a§l" + helperName + " §7[ПКМ: Поручение]");
         ArenaBuilder.spawnStoryNpc(w, -4.5,  y, 6.5,  33, "civ_positive_musician", "§b♫ Уличный Музыкант (Позитивный) §7[ПКМ]");
         ArenaBuilder.spawnStoryNpc(w,  8.5,  y, -8.5, 34, "civ_positive_scholar",  "§a✦ Добрый Мудрец (Позитивный) §7[ПКМ]");
+        ArenaBuilder.buildEraShop(w, -16, y, 14, era.index, "МАГАЗИН ЭПОХИ " + era.index);
         ArenaBuilder.spawnStoryNpc(w, -10.5, y, 10.5, negSkin, "civ_negative_" + era.index, "§4☠ " + negName + " (Негативный!) §7[ПКМ]");
         ArenaBuilder.spawnEraCitizens(w, y, citizenSkin, "ambient_generic_" + era.index,
                 new double[][]{{-10, -14}, {10, -14}, {-12, 2}, {12, 2}, {-6, -16}, {6, -16}}, citizenName);

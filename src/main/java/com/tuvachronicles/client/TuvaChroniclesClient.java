@@ -4,6 +4,9 @@ import com.tuvachronicles.client.renderer.BipedalDogRenderer;
 import com.tuvachronicles.client.renderer.BuddhistDeityRenderer;
 import com.tuvachronicles.client.renderer.HistoricalFighterRenderer;
 import com.tuvachronicles.client.renderer.StoryNpcRenderer;
+import com.tuvachronicles.client.renderer.WarMammothRenderer;
+import com.tuvachronicles.client.renderer.WarTankRenderer;
+import com.tuvachronicles.client.renderer.CombatRoboDogRenderer;
 import com.tuvachronicles.client.screen.DialogueScreen;
 import com.tuvachronicles.entity.ModEntities;
 import com.tuvachronicles.item.ModItems;
@@ -29,6 +32,9 @@ public class TuvaChroniclesClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BULLET_PROJECTILE, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.STORY_NPC, StoryNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.BUDDHIST_DEITY, BuddhistDeityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.WAR_MAMMOTH, WarMammothRenderer::new);
+        EntityRendererRegistry.register(ModEntities.WAR_TANK, WarTankRenderer::new);
+        EntityRendererRegistry.register(ModEntities.COMBAT_ROBO_DOG, CombatRoboDogRenderer::new);
 
         ModelPredicateProviderRegistry.register(ModItems.SCYTHIAN_BOW, new Identifier("pull"), (stack, world, entity, seed) -> {
             if (entity == null) return 0.0f;

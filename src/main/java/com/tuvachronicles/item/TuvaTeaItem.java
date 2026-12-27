@@ -1,5 +1,8 @@
 package com.tuvachronicles.item;
 
+import com.tuvachronicles.campaign.DrunkSystem;
+import net.minecraft.server.network.ServerPlayerEntity;
+
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;

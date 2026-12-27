@@ -22,6 +22,7 @@ public class ModNetworking {
     public static final int FX_CYBER_GLITCH = 3;
     public static final int FX_THUNDER_FLASH = 4;
     public static final int FX_VICTORY_WHITE = 5;
+    public static final int FX_DRUNK_SYNC = 6;
 
     public static void registerServerPackets() {
         ServerPlayNetworking.registerGlobalReceiver(DIALOGUE_CHOICE_PACKET_ID, (server, player, handler, buf, responseSender) -> {

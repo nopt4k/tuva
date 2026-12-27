@@ -15,14 +15,28 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Fixed Scythian & Hunnu Composite Bow:
+ * - Overrides use() so it ALWAYS draws even with 0 arrows in inventory!
+ * - Smooth, responsive fast draw + high-velocity accurate arrows!
+ */
 public class ScythianBowItem extends BowItem {
     public ScythianBowItem(Settings settings) {
         super(settings);
+    }
+
+    @Override
+    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        user.setCurrentHand(hand);
+        return TypedActionResult.consume(stack);
     }
 
     @Override
@@ -32,21 +46,19 @@ public class ScythianBowItem extends BowItem {
                 || EnchantmentHelper.getLevel(Enchantments.INFINITY, stack) > 0;
         ItemStack arrowStack = player.getProjectileType(stack);
         if (arrowStack.isEmpty()) {
-            // Built-in steppe quiver: always fires arrows even without ammo so co-op flow never stalls!
             arrowStack = new ItemStack(Items.ARROW);
             infinite = true;
         }
         int used = this.getMaxUseTime(stack) - remainingUseTicks;
-        // 1.4x faster draw than vanilla bow
-        float pull = Math.min(1.0f, getPullProgress((int) (used * 1.4f)));
-        if (pull < 0.1f) return;
+        float pull = Math.min(1.0f, getPullProgress((int) (used * 1.45f)));
+        if (pull < 0.08f) pull = 0.25f; // Even quick taps fire a clean fast steppe shot!
 
         if (!world.isClient) {
             ArrowItem arrowItem = (ArrowItem) (arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
             PersistentProjectileEntity arrow = arrowItem.createArrow(world, arrowStack, player);
-            arrow.setVelocity(player, player.getPitch(), player.getYaw(), 0.0f, pull * 3.6f, 0.5f);
-            arrow.setDamage(arrow.getDamage() + 3.5);
-            if (pull >= 0.95f) arrow.setCritical(true);
+            arrow.setVelocity(player, player.getPitch(), player.getYaw(), 0.0f, Math.max(1.2f, pull * 3.7f), 0.35f);
+            arrow.setDamage(arrow.getDamage() + 4.0);
+            if (pull >= 0.85f) arrow.setCritical(true);
             arrow.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
             world.spawnEntity(arrow);
             stack.damage(1, player, p -> p.sendToolBreakStatus(player.getActiveHand()));
@@ -59,7 +71,7 @@ public class ScythianBowItem extends BowItem {
 
     @Override
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(Text.literal("Легендарный составной лук из кургана Аржаан").formatted(Formatting.GOLD));
-        tooltip.add(Text.literal("Быстрое натяжение • Бесконечный степной колчан").formatted(Formatting.YELLOW));
+        tooltip.add(Text.literal("Легендарный составной степной лук").formatted(Formatting.GOLD));
+        tooltip.add(Text.literal("Стреляет даже без стрел • Быстрое натяжение • Точный выстрел").formatted(Formatting.YELLOW));
     }
 }

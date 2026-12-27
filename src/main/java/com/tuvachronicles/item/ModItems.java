@@ -15,7 +15,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 
 public class ModItems {
-    public static Item TIME_WATCH, TUVA_BACKPACK, TUVA_MUSIC_PLAYER, BEAR_PAW, SHAMAN_DRUM, KHOOMEI_TALISMAN, BULLET, PLASMA_BOLT;
+    public static Item TUVA_AKSHA, TUVA_BEER, DARK_BEER, PRISONER_BOND, TIME_WATCH, TUVA_BACKPACK, TUVA_MUSIC_PLAYER, BEAR_PAW, SHAMAN_DRUM, KHOOMEI_TALISMAN, BULLET, PLASMA_BOLT;
     public static Item TUVA_TEA, TUVA_BOORZAK, TUVA_BUUZA, TUVA_KHUSHUUR, TUVA_SOGAJA, TUVA_KHOITPAK;
     public static Item MINUSINSK_LEMONADE, MINUSINSK_KVASS, MINUSINSK_TARKHUN, MINUSINSK_BAIKAL, SAYANSKY_ENERGY;
 
@@ -45,6 +45,10 @@ public class ModItems {
     }
 
     public static void registerAll() {
+        TUVA_AKSHA = reg("tuva_aksha", new Item(new FabricItemSettings().maxCount(64).rarity(Rarity.UNCOMMON)));
+        TUVA_BEER = reg("tuva_beer", new BeerItem(new FabricItemSettings().maxCount(16), 28, false));
+        DARK_BEER = reg("dark_beer", new BeerItem(new FabricItemSettings().maxCount(16).rarity(Rarity.UNCOMMON), 45, true));
+        PRISONER_BOND = reg("prisoner_bond", new PrisonerItem(new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
         TIME_WATCH = reg("tuva_time_watch", new TimeWatchItem(new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC).fireproof()));
         TUVA_BACKPACK = reg("tuva_backpack", new TuvaBackpackItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE).fireproof()));
         TUVA_MUSIC_PLAYER = reg("tuva_music_player", new TuvaMusicPlayerItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE).fireproof()));
@@ -55,10 +59,10 @@ public class ModItems {
         PLASMA_BOLT = reg("plasma_bolt", new Item(new FabricItemSettings().maxCount(64)));
 
         TUVA_TEA = reg("tuva_tea", new TuvaTeaItem(new FabricItemSettings().maxCount(16)));
-        TUVA_BOORZAK = reg("tuva_boorzak", new Item(new FabricItemSettings().maxCount(32).food(new FoodComponent.Builder().hunger(7).saturationModifier(0.85f).build())));
-        TUVA_BUUZA = reg("tuva_buuza", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(9).saturationModifier(0.95f).meat().statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 240, 0), 1.0f).build())));
-        TUVA_KHUSHUUR = reg("tuva_khushuur", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(8).saturationModifier(0.90f).meat().build())));
-        TUVA_SOGAJA = reg("tuva_sogaja", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(10).saturationModifier(1.0f).meat().statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 0), 1.0f).build())));
+        TUVA_BOORZAK = reg("tuva_boorzak", new Item(new FabricItemSettings().maxCount(32).food(new FoodComponent.Builder().hunger(7).saturationModifier(0.85f).alwaysEdible().build())));
+        TUVA_BUUZA = reg("tuva_buuza", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(9).saturationModifier(0.95f).meat().statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 240, 0), 1.0f).alwaysEdible().build())));
+        TUVA_KHUSHUUR = reg("tuva_khushuur", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(8).saturationModifier(0.90f).meat().alwaysEdible().build())));
+        TUVA_SOGAJA = reg("tuva_sogaja", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(10).saturationModifier(1.0f).meat().statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 0), 1.0f).alwaysEdible().build())));
         TUVA_KHOITPAK = reg("tuva_khoitpak", new TuvaKhoitpakItem(new FabricItemSettings().maxCount(16)));
         MINUSINSK_LEMONADE = reg("minusinsk_lemonade", new MinusinskDrinkItem(
                 new FabricItemSettings().maxCount(16), 8.0f,
@@ -173,7 +177,7 @@ public class ModItems {
         FRONTLINE_AMMO = reg("frontline_ammo", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.FRONT_1941, "Боезапас добровольцев ТНР."));
         SOVIET_BADGE = reg("soviet_badge", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.SOVIET_TUVA, "Значок строителей Советской Тувы."));
         CASSETTE_90S = reg("cassette_90s", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.NINETIES_KYZYL, "Кассета Кызыла 90-х."));
-        TUVA_SHAWARMA = reg("tuva_shawarma", new QuestRelicItem(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(10).saturationModifier(0.9f).build()), TuvaEra.MODERN_KYZYL, "Легендарная шаурма у Центра Азии!"));
+        TUVA_SHAWARMA = reg("tuva_shawarma", new QuestRelicItem(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(10).saturationModifier(0.9f).alwaysEdible().build()), TuvaEra.MODERN_KYZYL, "Легендарная шаурма у Центра Азии!"));
         IMPERIAL_DECREE = reg("imperial_decree", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.DOG_EMPIRE, "Золотой указ Империи Псов."));
         CYBER_CORE = reg("cyber_core", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.SHANGHAI_2099, "Ядро сервера Шанхая-2099."));
         LUNAR_CRYSTAL = reg("lunar_crystal", new QuestRelicItem(new FabricItemSettings().maxCount(16), TuvaEra.MOON_2150, "Энергокристалл станции «Саяны-Луна»."));
@@ -184,7 +188,7 @@ public class ModItems {
         TUVA_GROUP = Registry.register(Registries.ITEM_GROUP, new Identifier(TuvaChroniclesMod.MOD_ID, "tuva_tab"),
                 FabricItemGroup.builder().displayName(Text.translatable("itemGroup.tuvachronicles.tuva_tab")).icon(() -> new ItemStack(TIME_WATCH))
                         .entries((ctx, entries) -> {
-                            entries.add(TIME_WATCH); entries.add(TUVA_BACKPACK); entries.add(TUVA_MUSIC_PLAYER);
+                            entries.add(TUVA_AKSHA); entries.add(TUVA_BEER); entries.add(DARK_BEER); entries.add(PRISONER_BOND); entries.add(TIME_WATCH); entries.add(TUVA_BACKPACK); entries.add(TUVA_MUSIC_PLAYER);
                             entries.add(BEAR_PAW); entries.add(SHAMAN_DRUM); entries.add(KHOOMEI_TALISMAN);
                             entries.add(TUVA_TEA); entries.add(TUVA_BOORZAK); entries.add(TUVA_BUUZA);
                             entries.add(TUVA_KHUSHUUR); entries.add(TUVA_SOGAJA); entries.add(TUVA_KHOITPAK);
@@ -212,7 +216,7 @@ public class ModItems {
                             entries.add(SOVIET_BADGE); entries.add(CASSETTE_90S); entries.add(TUVA_SHAWARMA);
                             entries.add(IMPERIAL_DECREE); entries.add(CYBER_CORE); entries.add(LUNAR_CRYSTAL);
                             entries.add(CHRONO_SPHERE); entries.add(THUNDER_SHARD); entries.add(TIME_SHARD);
-                        }).build()
+                        }).alwaysEdible().build()
         );
     }
 }

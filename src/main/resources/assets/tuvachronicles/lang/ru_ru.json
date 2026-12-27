@@ -98,5 +98,12 @@
   "item.tuvachronicles.cassette_90s": "Кассета 90-х (Реликвия Эп. 14)",
   "item.tuvachronicles.lunar_crystal": "Лунный Кристалл (Реликвия Эп. 18)",
   "item.tuvachronicles.chrono_sphere": "Хроно-Сфера (Реликвия Эп. 19)",
-  "item.tuvachronicles.time_shard": "Осколок Часов Времени"
+  "item.tuvachronicles.time_shard": "Осколок Часов Времени",
+  "item.tuvachronicles.tuva_aksha": "Тувинский Акша (Валюта)",
+  "item.tuvachronicles.tuva_beer": "Степной Пивасик",
+  "item.tuvachronicles.dark_beer": "Крепкий Тёмный Пивасик",
+  "item.tuvachronicles.prisoner_bond": "Пленник Эпохи (Продай за Акша!)",
+  "entity.tuvachronicles.war_mammoth": "Боевой Мамонт Саян",
+  "entity.tuvachronicles.war_tank": "Боевой Бронетанк",
+  "entity.tuvachronicles.combat_robo_dog": "Боевая Робособака «Цербер-X»"
 }

@@ -1,5 +1,8 @@
 package com.tuvachronicles.item;
 
+import com.tuvachronicles.campaign.DrunkSystem;
+import net.minecraft.server.network.ServerPlayerEntity;
+
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
@@ -67,6 +70,7 @@ public class MinusinskDrinkItem extends Item {
     @Override
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         if (!world.isClient) {
+            if (user instanceof ServerPlayerEntity spDrunk) DrunkSystem.soberUp(spDrunk, 45, "Напиток из Минусинска");
             if (clearBadEffects) {
                 user.clearStatusEffects();
             }

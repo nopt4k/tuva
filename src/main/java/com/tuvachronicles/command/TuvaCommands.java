@@ -6,6 +6,7 @@ import com.tuvachronicles.campaign.CampaignManager;
 import com.tuvachronicles.campaign.CampaignState;
 import com.tuvachronicles.campaign.DogJokes;
 import com.tuvachronicles.dialogue.DialogueManager;
+import com.tuvachronicles.entity.ModEntities;
 import com.tuvachronicles.item.ModItems;
 import com.tuvachronicles.world.TuvaEra;
 import net.minecraft.item.ItemStack;
@@ -32,6 +33,37 @@ public class TuvaCommands {
                             DialogueManager.giveEraGear(ctx.getSource().getPlayerOrThrow(), TuvaEra.byIndex(IntegerArgumentType.getInteger(ctx, "era")));
                             return 1;
                         })))
+                .then(CommandManager.literal("aksha").executes(ctx -> {
+                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                    p.giveItemStack(new ItemStack(ModItems.TUVA_AKSHA, 30));
+                    p.sendMessage(Text.literal("§6💰 Выдано 30 Тувинских Акша!"), false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("beer").executes(ctx -> {
+                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                    p.giveItemStack(new ItemStack(ModItems.TUVA_BEER, 4));
+                    p.giveItemStack(new ItemStack(ModItems.DARK_BEER, 4));
+                    p.sendMessage(Text.literal("§6🍺 Выдан Степной и Крепкий Тёмный Пивасик!"), false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("mammoth").executes(ctx -> {
+                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                    var m = ModEntities.WAR_MAMMOTH.create(p.getServerWorld());
+                    if (m != null) { m.refreshPositionAndAngles(p.getX() + 4, p.getY(), p.getZ() + 4, 0, 0); p.getServerWorld().spawnEntity(m); }
+                    return 1;
+                }))
+                .then(CommandManager.literal("tank").executes(ctx -> {
+                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                    var t = ModEntities.WAR_TANK.create(p.getServerWorld());
+                    if (t != null) { t.refreshPositionAndAngles(p.getX() + 5, p.getY(), p.getZ() + 5, 0, 0); p.getServerWorld().spawnEntity(t); }
+                    return 1;
+                }))
+                .then(CommandManager.literal("robodog").executes(ctx -> {
+                    ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                    var r = ModEntities.COMBAT_ROBO_DOG.create(p.getServerWorld());
+                    if (r != null) { r.refreshPositionAndAngles(p.getX() + 4, p.getY(), p.getZ() + 4, 0, 0); p.getServerWorld().spawnEntity(r); }
+                    return 1;
+                }))
                 .then(CommandManager.literal("backpack").executes(ctx -> {
                     ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
                     p.giveItemStack(new ItemStack(ModItems.TUVA_BACKPACK, 1));

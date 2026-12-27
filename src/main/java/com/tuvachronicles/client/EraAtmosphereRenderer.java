@@ -18,6 +18,16 @@ public class EraAtmosphereRenderer {
         TuvaEra era = TuvaEra.byIndex(ClientAtmosphereState.eraIndex);
 
         if (era.overlayTintArgb != 0) ctx.fill(0, 0, w, h, era.overlayTintArgb);
+        // Warm amber beer intoxication glow & sway edge vignette!
+        if (ClientAtmosphereState.drunkLevel > 0.05f) {
+            float d = ClientAtmosphereState.drunkLevel;
+            int a = Math.min(115, (int) (d * 95)) << 24;
+            ctx.fill(0, 0, w, h, a | 0xD88A18);
+            int border = Math.max(8, (int) (h * 0.08 * d));
+            int ba = Math.min(150, (int) (d * 130)) << 24;
+            ctx.fill(0, 0, w, border, ba | 0x4A2600);
+            ctx.fill(0, h - border, w, h, ba | 0x4A2600);
+        }
 
         if (era.cyberLevel > 0.2f || ClientAtmosphereState.cyberGlitch > 0.05f) {
             float lvl = Math.max(era.cyberLevel, ClientAtmosphereState.cyberGlitch);
