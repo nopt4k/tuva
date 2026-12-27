@@ -60,11 +60,41 @@ public class ModItems {
         TUVA_KHUSHUUR = reg("tuva_khushuur", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(8).saturationModifier(0.90f).meat().build())));
         TUVA_SOGAJA = reg("tuva_sogaja", new Item(new FabricItemSettings().maxCount(16).food(new FoodComponent.Builder().hunger(10).saturationModifier(1.0f).meat().statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 0), 1.0f).build())));
         TUVA_KHOITPAK = reg("tuva_khoitpak", new TuvaKhoitpakItem(new FabricItemSettings().maxCount(16)));
-        MINUSINSK_LEMONADE = reg("minusinsk_lemonade", new MinusinskDrinkItem(new FabricItemSettings().maxCount(16), MinusinskDrinkItem.DrinkType.LEMONADE));
-        MINUSINSK_KVASS = reg("minusinsk_kvass", new MinusinskDrinkItem(new FabricItemSettings().maxCount(16), MinusinskDrinkItem.DrinkType.KVASS));
-        MINUSINSK_TARKHUN = reg("minusinsk_tarkhun", new MinusinskDrinkItem(new FabricItemSettings().maxCount(16), MinusinskDrinkItem.DrinkType.TARKHUN));
-        MINUSINSK_BAIKAL = reg("minusinsk_baikal", new MinusinskDrinkItem(new FabricItemSettings().maxCount(16), MinusinskDrinkItem.DrinkType.BAIKAL));
-        SAYANSKY_ENERGY = reg("sayansky_energy", new MinusinskDrinkItem(new FabricItemSettings().maxCount(16), MinusinskDrinkItem.DrinkType.SAYANSKY_ENERGY));
+        MINUSINSK_LEMONADE = reg("minusinsk_lemonade", new MinusinskDrinkItem(
+                new FabricItemSettings().maxCount(16), 8.0f,
+                StatusEffects.REGENERATION, 300, 1,
+                StatusEffects.SPEED, 400, 0, false,
+                "+8 HP • Регенерация II • Скорость I",
+                "Ммм, Минусинский Лимонад! Сразу захотелось спасать историю!"
+        ));
+        MINUSINSK_KVASS = reg("minusinsk_kvass", new MinusinskDrinkItem(
+                new FabricItemSettings().maxCount(16), 6.0f,
+                StatusEffects.STRENGTH, 500, 1,
+                StatusEffects.RESISTANCE, 400, 0, false,
+                "+6 HP • Сила II • Сопротивление I",
+                "Минусинский Квас ударил в голову — мощь богатырская!"
+        ));
+        MINUSINSK_TARKHUN = reg("minusinsk_tarkhun", new MinusinskDrinkItem(
+                new FabricItemSettings().maxCount(16), 6.0f,
+                StatusEffects.SPEED, 600, 1,
+                StatusEffects.JUMP_BOOST, 600, 1, false,
+                "+6 HP • Скорость II • Прыгучесть II",
+                "Минусинский Тархун! Ноги сами несут через эпохи!"
+        ));
+        MINUSINSK_BAIKAL = reg("minusinsk_baikal", new MinusinskDrinkItem(
+                new FabricItemSettings().maxCount(16), 10.0f,
+                StatusEffects.ABSORPTION, 600, 2,
+                StatusEffects.FIRE_RESISTANCE, 600, 0, true,
+                "+10 HP • Снятие дебаффов • Поглощение III",
+                "Хвойный Байкал из Минусинска снял всю усталость!"
+        ));
+        SAYANSKY_ENERGY = reg("sayansky_energy", new MinusinskDrinkItem(
+                new FabricItemSettings().maxCount(16).rarity(Rarity.RARE), 8.0f,
+                StatusEffects.HASTE, 500, 2,
+                StatusEffects.SPEED, 500, 2, false,
+                "+8 HP • Спешка III • Скорость III (против кибер-псов и Титана!)",
+                "Энергетик «Саянский»! Сердце бьётся как мотор в Шанхае-2099!"
+        ));
 
         FLINT_SPEAR = reg("flint_spear", new SpecialWeaponItem(ToolMaterials.STONE, 4, -2.2f, new FabricItemSettings().maxDamage(260), 0, "Копьё охотников Саян (Эпоха I)"));
         BRONZE_AXE = reg("bronze_axe", new SpecialWeaponItem(ToolMaterials.IRON, 5, -2.5f, new FabricItemSettings().maxDamage(360), 0, "Бронзовый боевой топор (Эпоха II)"));
