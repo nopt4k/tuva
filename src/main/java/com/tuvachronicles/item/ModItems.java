@@ -216,7 +216,7 @@ public class ModItems {
                             entries.add(SOVIET_BADGE); entries.add(CASSETTE_90S); entries.add(TUVA_SHAWARMA);
                             entries.add(IMPERIAL_DECREE); entries.add(CYBER_CORE); entries.add(LUNAR_CRYSTAL);
                             entries.add(CHRONO_SPHERE); entries.add(THUNDER_SHARD); entries.add(TIME_SHARD);
-                        }).alwaysEdible().build()
+                        ).build()
         );
     }
 }
