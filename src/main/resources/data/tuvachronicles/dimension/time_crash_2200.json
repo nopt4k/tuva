@@ -1,0 +1,30 @@
+{
+  "type": "tuvachronicles:time_crash_2200_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tuvachronicles:time_crash_2200_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 58
+        },
+        {
+          "block": "minecraft:obsidian",
+          "height": 4
+        },
+        {
+          "block": "minecraft:deepslate",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

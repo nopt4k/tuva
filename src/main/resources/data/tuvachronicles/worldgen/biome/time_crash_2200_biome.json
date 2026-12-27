@@ -1,0 +1,23 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.2,
+  "effects": {
+    "sky_color": 2361914,
+    "fog_color": 3674706,
+    "water_color": 6167180,
+    "water_fog_color": 5114492,
+    "grass_color": 6961802,
+    "foliage_color": 5779060,
+    "particle": {
+      "options": {
+        "type": "minecraft:portal"
+      },
+      "probability": 0.018
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

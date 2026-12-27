@@ -1,0 +1,18 @@
+{
+  "type": "tuvachronicles:interdimensional_void_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tuvachronicles:interdimensional_void_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

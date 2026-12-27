@@ -1,0 +1,407 @@
+{
+  "textures": {
+    "leather": "tuvachronicles:item/mat_leather",
+    "red": "tuvachronicles:item/mat_deel_crimson",
+    "gold": "tuvachronicles:item/mat_gold",
+    "turq": "tuvachronicles:item/mat_turquoise",
+    "particle": "tuvachronicles:item/mat_leather"
+  },
+  "elements": [
+    {
+      "name": "pack_body",
+      "from": [
+        3.0,
+        1.5,
+        4.5
+      ],
+      "to": [
+        13.0,
+        12.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather"
+        },
+        "east": {
+          "texture": "#leather"
+        },
+        "south": {
+          "texture": "#leather"
+        },
+        "west": {
+          "texture": "#leather"
+        },
+        "up": {
+          "texture": "#leather"
+        },
+        "down": {
+          "texture": "#leather"
+        }
+      }
+    },
+    {
+      "name": "top_flap",
+      "from": [
+        2.8,
+        10.2,
+        4.2
+      ],
+      "to": [
+        13.2,
+        13.4,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "name": "gold_clasp",
+      "from": [
+        7.0,
+        8.2,
+        3.8
+      ],
+      "to": [
+        9.0,
+        10.6,
+        4.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "front_pock",
+      "from": [
+        4.2,
+        2.2,
+        3.3
+      ],
+      "to": [
+        11.8,
+        7.6,
+        4.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "name": "side_pock_l",
+      "from": [
+        1.8,
+        2.5,
+        6.0
+      ],
+      "to": [
+        3.1,
+        7.5,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#turq"
+        },
+        "east": {
+          "texture": "#turq"
+        },
+        "south": {
+          "texture": "#turq"
+        },
+        "west": {
+          "texture": "#turq"
+        },
+        "up": {
+          "texture": "#turq"
+        },
+        "down": {
+          "texture": "#turq"
+        }
+      }
+    },
+    {
+      "name": "side_pock_r",
+      "from": [
+        12.9,
+        2.5,
+        6.0
+      ],
+      "to": [
+        14.2,
+        7.5,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#turq"
+        },
+        "east": {
+          "texture": "#turq"
+        },
+        "south": {
+          "texture": "#turq"
+        },
+        "west": {
+          "texture": "#turq"
+        },
+        "up": {
+          "texture": "#turq"
+        },
+        "down": {
+          "texture": "#turq"
+        }
+      }
+    },
+    {
+      "name": "strap_l",
+      "from": [
+        4.2,
+        3.0,
+        11.4
+      ],
+      "to": [
+        5.8,
+        12.0,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "strap_r",
+      "from": [
+        10.2,
+        3.0,
+        11.4
+      ],
+      "to": [
+        11.8,
+        12.0,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "handle",
+      "from": [
+        6.5,
+        13.4,
+        7.2
+      ],
+      "to": [
+        9.5,
+        14.8,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0.5
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        5,
+        -18,
+        0
+      ],
+      "translation": [
+        1.5,
+        2.8,
+        0.5
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    },
+    "gui": {
+      "rotation": [
+        22,
+        40,
+        0
+      ],
+      "translation": [
+        0,
+        0.6,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

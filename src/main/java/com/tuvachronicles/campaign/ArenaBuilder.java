@@ -138,8 +138,11 @@ public class ArenaBuilder {
             chest.setStack(5, new ItemStack(Items.TORCH, 16));
             chest.setStack(6, new ItemStack(Items.WOODEN_SWORD, 3));
             chest.setStack(7, new ItemStack(Items.LEATHER_CHESTPLATE, 3));
+            chest.setStack(8, new ItemStack(ModItems.TUVA_BACKPACK, 1));
+            chest.setStack(9, new ItemStack(ModItems.TUVA_BACKPACK, 1));
+            chest.setStack(10, new ItemStack(ModItems.TUVA_BACKPACK, 1));
         }
-        spawnLabel(world, ox - 0.5, oy + 1.4, oz - 3.5, "§6§l✦ СУНДУК ДОМА: ЧАСЫ ВРЕМЕНИ И ПЛЕЕР «КЫЗЫЛ-БИТ» ✦");
+        spawnLabel(world, ox - 0.5, oy + 1.4, oz - 3.5, "§6§l✦ СУНДУК ДОМА: РЮКЗАКИ, ЧАСЫ ВРЕМЕНИ И ПЛЕЕР «КЫЗЫЛ-БИТ» ✦");
 
         // Surrounding Village + Furnished Cafe «Степной Очаг»
         buildTimberCabin(world, ox - 16, oy, oz + 18, 7, 7, Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, false);
@@ -173,6 +176,8 @@ public class ArenaBuilder {
         // Authentic Tuvan Village NPCs (Skins 24 & 25 — ZERO vanilla villagers!)
         spawnStoryNpc(world, ox - 10.5, oy, oz + 4.5, 24, "home_cafe_host", "§6§lХозяйка Чайной «Степной Очаг» §7[ПКМ]");
         spawnStoryNpc(world, ox + 9.5,  oy, oz + 2.5, 25, "home_neighbor",  "§a§lСосед-Табунщик §7[ПКМ: Поручение]");
+        spawnStoryNpc(world, ox + 5.5, oy, oz + 12.5, 33, "civ_positive_musician", "§b♫ Деревенский Музыкант (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, ox - 6.5, oy, oz + 15.5, 34, "civ_positive_scholar", "§a✦ Добрый Сказитель (Позитивный) §7[ПКМ]");
         spawnEraCitizens(world, oy, 25, "ambient_home", new double[][]{{ox - 9, oz + 12}, {ox + 8, oz + 12}, {ox - 2, oz + 18}, {ox + 5, oz + 18}},
                 "§aЖитель родной деревни");
 
@@ -190,14 +195,15 @@ public class ArenaBuilder {
             case DOG_EMPIRE -> buildDogEmpireEra(world, y);
             case SHANGHAI_2099 -> buildShanghai2099Era(world, y);
             case THUNDER_RIFT -> buildThunderRiftEra(world, y);
-            default -> {}
+            case HOME -> {}
+            default -> NewErasBuilder.buildNewEra(world, era, y);
         }
     }
 
     // =========================================================================
     // ERA I: СКИФЫ — КРАСНЫЕ СКАЛЫ, СУХАЯ ЗОЛОТАЯ СТЕПЬ, 7 ЮРТ И КРУГЛЫЙ КОЧЕВОЙ ЗАГОН!
     // =========================================================================
-    private static void buildScythianEra(ServerWorld world, int y) {
+    static void buildScythianEra(ServerWorld world, int y) {
         Random rng = new Random(1001);
         // DISTINCT LANDSCAPE #1: Red Terracotta & Sandstone Steppe Mesas (like Tuva's Arzhaan dry steppe!)
         buildTuvanMountains(world, y, 54, 72, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA, rng);
@@ -276,13 +282,16 @@ public class ArenaBuilder {
         spawnStoryNpc(world, -3.5, y, -2.5, 1, "scythian_elder",     "§6§lСкифский Старейшина §7[ПКМ: Ритуал]");
         spawnStoryNpc(world, -8.5, y, -4.5, 4, "scythian_shepherd",  "§a§lСтепной Табунщик §7[ПКМ: Квест на лошади]");
         spawnStoryNpc(world, 12.5, y, 9.5,  3, "scythian_cafe_host", "§e§lХозяйка Трапезной Юрты §7[ПКМ: Обед и Квест]");
+        spawnStoryNpc(world, -4.5, y, 6.5, 33, "civ_positive_musician", "§b♫ Скифский Сказитель (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 8.5, y, -8.5, 34, "civ_positive_scholar", "§a✦ Добрый Травник (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, -10.5, y, 10.5, 35, "civ_negative_3", "§4☠ Угрюмый Мародёр (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 4, "ambient_scythian", new double[][]{{-12, 4}, {10, 4}, {-10, -15}, {10, -15}, {-18, -2}, {18, -2}}, "§eСкифский кочевник");
     }
 
     // =========================================================================
     // ERA II: КАГАНАТЫ И ОРДА — ГОРНАЯ ДОЛИНА С ВОДОПАДОМ, ТАЙГА, 7+1 ЮРТ, КОНОВЯЗЬ!
     // =========================================================================
-    private static void buildMongolEra(ServerWorld world, int y) {
+    static void buildMongolEra(ServerWorld world, int y) {
         Random rng = new Random(2002);
         // DISTINCT LANDSCAPE #2: Rocky Granite Alpine Valley + LIVE WATERFALL feeding boulder river!
         buildTuvanMountains(world, y, 54, 72, Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.SNOW_BLOCK, rng);
@@ -347,13 +356,16 @@ public class ArenaBuilder {
         spawnStoryNpc(world, rx+2.5,y, rz+3.0, 0, "tuva_shaman",      "§d§lВеликий Шаман Тывы §7[ПКМ: Шаманизм]");
         spawnStoryNpc(world, 8.5,   y, -1.5,   7, "mongol_herder",    "§b§lХранитель Табуна §7[ПКМ: Хөөмей и Конь]");
         spawnStoryNpc(world, -10.5, y, 11.5,   6, "mongol_cafe_host", "§e§lПовар «Алдын-Шай» §7[ПКМ: Пир и Дээл]");
+        spawnStoryNpc(world, -4.5, y, 6.5, 33, "civ_positive_musician", "§b♫ Мастер Хөөмея (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 8.5, y, -10.5, 34, "civ_positive_scholar", "§a✦ Добрый Летописец (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 11.5, y, 10.5, 36, "civ_negative_7", "§4☠ Степной Шпион (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 7, "ambient_mongol", new double[][]{{-14, -4}, {14, 4}, {-8, -16}, {8, -16}, {-16, 2}, {16, -12}}, "§bЖитель ханского аала");
     }
 
     // =========================================================================
     // ERA III: БЕЛОЦАРСК 1914 — ГУСТАЯ СИБИРСКАЯ ХВОЙНАЯ ТАЙГА, ПРИСТАНЬ, 7 ИЗБ И КОНЮШНЯ!
     // =========================================================================
-    private static void buildBelotsarsk1914Era(ServerWorld world, int y) {
+    static void buildBelotsarsk1914Era(ServerWorld world, int y) {
         Random rng = new Random(3003);
         // DISTINCT LANDSCAPE #3: Deep Podzol Siberian Spruce Taiga + Snowy Peaks + Wooden Yenisei Pier!
         buildTuvanMountains(world, y, 54, 72, Blocks.STONE, Blocks.PODZOL, Blocks.SNOW_BLOCK, rng);
@@ -420,13 +432,16 @@ public class ArenaBuilder {
         spawnStoryNpc(world, -6.0,  y, -3.5,  10, "guide_1914",     "§e§lПроводник Обоза §7[ПКМ: Обряд и Квест]");
         spawnStoryNpc(world, 11.5,  y, -12.5, 9,  "merchant_1914",  "§6§lКупец Белоцарска §7[ПКМ: Посылка]");
         spawnStoryNpc(world, -10.5, y, 9.5,   9,  "cafe_1914_host", "§e§lХозяин Чайной 1914 §7[ПКМ: Обед и Шапка]");
+        spawnStoryNpc(world, -4.5, y, 6.5, 33, "civ_positive_musician", "§b♫ Гармонист Белоцарска (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 8.5, y, -8.5, 34, "civ_positive_scholar", "§a✦ Добрый Учитель 1914 (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 11.5, y, 10.5, 35, "civ_negative_10", "§4☠ Таёжный Налётчик (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 10, "ambient_1914", new double[][]{{-10, -14}, {8, -14}, {-10, 2}, {12, 2}, {0, -15}, {-14, -2}}, "§eЖитель Белоцарска");
     }
 
     // =========================================================================
     // ERA IV: ФРОНТ ТНР 1941 — ВОРОНКИ ОТ СНАРЯДОВ, ГРЯЗЬ, ОБГОРЕЛЫЙ ЛЕС, 8 ИЗБ, КАМУФЛЯЖНЫЙ ЗАГОН!
     // =========================================================================
-    private static void buildFront1941Era(ServerWorld world, int y) {
+    static void buildFront1941Era(ServerWorld world, int y) {
         Random rng = new Random(4004);
         // DISTINCT LANDSCAPE #4: Muddy Wartime Foothills + Water-Filled Shell Craters + Charred Trunks!
         buildTuvanMountains(world, y, 54, 72, Blocks.DEEPSLATE, Blocks.COARSE_DIRT, Blocks.SNOW_BLOCK, rng);
@@ -511,13 +526,16 @@ public class ArenaBuilder {
         spawnStoryNpc(world, -7.5, y, 1.5,   12, "medic_1941",     "§a§lВоенный Фельдшер §7[ПКМ: Медпалатка]");
         spawnStoryNpc(world, 0.5,  y, -12.0, 13, "elder_1941",     "§6§lСтароста Деревни §7[ПКМ: Огненный Оберег]");
         spawnStoryNpc(world, 15.5, y, 6.5,   12, "cafe_1941_cook", "§e§lПовар Полевой Кухни §7[ПКМ: Паёк за квест]");
+        spawnStoryNpc(world, -4.5, y, 6.5, 33, "civ_positive_musician", "§b♫ Фронтовой Баянист (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 8.5, y, -10.5, 34, "civ_positive_scholar", "§a✦ Добрый Доброволец (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 11.5, y, 11.5, 36, "civ_negative_12", "§4☠ Вражеский Диверсант (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 13, "ambient_1941", new double[][]{{-12, -16}, {12, -16}, {-14, -6}, {10, 6}, {-8, 8}, {14, -2}}, "§7Житель ТНР 1941");
     }
 
     // =========================================================================
     // ERA V: ОГРОМНЫЙ РАЙОН КЫЗЫЛА (8 ХРУЩЁВОК, ТЕАТР, ТЦ, 2 ПЕРЕКРЁСТКА, НАБЕРЕЖНАЯ ЕНИСЕЯ, АВТОБУС И МАШИНЫ!)
     // =========================================================================
-    private static void buildModernKyzylEra(ServerWorld world, int y) {
+    static void buildModernKyzylEra(ServerWorld world, int y) {
         Random rng = new Random(5005);
         // Distant Sayan & Mount Dogee ridge framing the huge city district!
         buildTuvanMountains(world, y, 82, 96, Blocks.STONE, Blocks.GRASS_BLOCK, Blocks.WHITE_CONCRETE, rng);
@@ -682,6 +700,9 @@ public class ArenaBuilder {
         spawnStoryNpc(world, -11.5, y, 8.0,  16, "minusinsk_vendor", "§b§lПродавец «Минусинск» §7[ПКМ: Напитки]");
         spawnStoryNpc(world, 12.5,  y, 6.0,  15, "kyzyl_cafe_chef",  "§6§lШеф «Тос-Карак» §7[ПКМ: Буузы и Квесты]");
         spawnStoryNpc(world, -29.5, y, 11.5, 23, "kyzyl_elder",      "§6§lХранитель Центра Азии §7[ПКМ: Обряд]");
+        spawnStoryNpc(world, -10.5, y, -2.5, 33, "civ_positive_musician", "§b♫ Уличный Музыкант Кызыла (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 10.5, y, -18.5, 34, "civ_positive_scholar", "§a✦ Добрый Краевед (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, -10.5, y, 16.5, 30, "civ_negative_15", "§4☠ Районный Хулиган (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 17, "ambient_kyzyl", new double[][]{
                 {-10,-52},{10,-52},{-10,-30},{10,-30},{-10,-16},{10,-16},
                 {-10,4},{10,4},{-30,-20},{30,-20},{-10,18},{10,18}
@@ -691,7 +712,7 @@ public class ArenaBuilder {
     // =========================================================================
     // ERA VI: ОГРОМНЫЙ НЕО-ИМПЕРСКИЙ МЕГАПОЛИС (10 НЕБОСКРЁБОВ, СЕНАТ, 2 ТРИУМФАЛЬНЫЕ АРКИ, 6 ЛИМУЗИНОВ!)
     // =========================================================================
-    private static void buildDogEmpireEra(ServerWorld world, int y) {
+    static void buildDogEmpireEra(ServerWorld world, int y) {
         Random rng = new Random(6006);
         buildTuvanMountains(world, y, 84, 98, Blocks.RED_SANDSTONE, Blocks.GOLD_ORE, Blocks.GOLD_BLOCK, rng);
         buildYeniseiRiver(world, y, -54, -70, 68, Blocks.GOLD_BLOCK, Blocks.QUARTZ_BLOCK, -38);
@@ -789,6 +810,9 @@ public class ArenaBuilder {
         spawnStoryNpc(world, 4.0,   y, 26.0, 18, "empire_commander", "§c§lКомандир Повстанцев §7[ПКМ: Броня и Бой]");
         spawnStoryNpc(world, -12.5, y, 8.0,  18, "dog_empire_envoy", "§6§lПосол Империи Тывы §7[ПКМ: Ритуал]");
         spawnStoryNpc(world, 12.5,  y, 6.0,  19, "empire_cafe_chef", "§e§lШеф «Царского Пира» §7[ПКМ: Пир и Квесты]");
+        spawnStoryNpc(world, -10.5, y, -2.5, 33, "civ_positive_musician", "§b♫ Имперский Менестрель (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 10.5, y, -18.5, 34, "civ_positive_scholar", "§a✦ Добрый Философ Империи (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, -10.5, y, 18.5, 35, "civ_negative_16", "§4☠ Коррумпированный Чиновник (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 18, "ambient_empire", new double[][]{
                 {-10,-52},{10,-52},{-10,-28},{10,-28},{-10,-4},{10,-4},{-30,-20},{30,-20},{-10,16},{10,16}
         }, "§6Гражданин Великой Империи");
@@ -797,7 +821,7 @@ public class ArenaBuilder {
     // =========================================================================
     // ERA VII: ОГРОМНЫЙ ШАНХАЙ-2099 (10 КИБЕР-НЕБОСКРЁБОВ, 2 ВОЗДУШНЫХ МОСТА, 58-БЛОКОВАЯ БАШНЯ ARASAKA!)
     // =========================================================================
-    private static void buildShanghai2099Era(ServerWorld world, int y) {
+    static void buildShanghai2099Era(ServerWorld world, int y) {
         Random rng = new Random(7007);
 
         // Distant Outer Megacity Horizon Towers (radius 86!)
@@ -946,6 +970,9 @@ public class ArenaBuilder {
         spawnStoryNpc(world, 4.0,   y, 20.0, 20, "shanghai_commander", "§c§lКомандир Штурма 2099 §7[ПКМ: Плазма и Штурм]");
         spawnStoryNpc(world, -11.5, y, 8.0,  20, "shanghai_hacker",    "§d§lХакер «Сайбер-Кызыл» §7[ПКМ: Взлом и Ритуал]");
         spawnStoryNpc(world, 12.5,  y, 8.0,  21, "shanghai_barista",   "§b§lКибер-Бариста «Неон-Шай» §7[ПКМ: Сет и Квесты]");
+        spawnStoryNpc(world, -10.5, y, -2.5, 33, "civ_positive_musician", "§b♫ Синтвейв-Диджей 2099 (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 10.5, y, -18.5, 34, "civ_positive_scholar", "§a✦ Добрый Кибер-Доктор (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, -10.5, y, 16.5, 36, "civ_negative_17", "§4☠ Кибер-Бандит Шанхая (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 22, "ambient_shanghai", new double[][]{
                 {-10,-52},{10,-52},{-10,-28},{10,-28},{-10,-4},{10,-4},{-26,-16},{26,-16},{-10,16},{10,16}
         }, "§bЖитель Шанхая-2099");
@@ -954,7 +981,7 @@ public class ArenaBuilder {
     // =========================================================================
     // ERA VIII: ГРАНДИОЗНЫЙ ВЫСОКОГОРНЫЙ БУДДИЙСКИЙ МОНАСТЫРЬ И ГИГАНТСКИЙ РАЗЛОМ ГРОМА!
     // =========================================================================
-    private static void buildThunderRiftEra(ServerWorld world, int y) {
+    static void buildThunderRiftEra(ServerWorld world, int y) {
         Random rng = new Random(8008);
         // Massive Obsidian & Amethyst Himalayan/Sayan Peaks framing the entire sanctuary & crater!
         buildTuvanMountains(world, y, 78, 94, Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, rng);
@@ -1046,6 +1073,8 @@ public class ArenaBuilder {
 
         spawnStoryNpc(world, 4.5,   y, 11.5, 5,  "rift_commander", "§c§lСтраж Обители §7[ПКМ: Финальная Битва]");
         spawnStoryNpc(world, -16.5, y, -4.5, 23, "supreme_lama",   "§6§lВерховный Лама Тывы §7[ПКМ: Призвать Богов!]");
+        spawnStoryNpc(world, -8.5, y, -14.5, 33, "civ_positive_musician", "§b♫ Монах-Хранитель Мантр (Позитивный) §7[ПКМ]");
+        spawnStoryNpc(world, 10.5, y, -12.5, 37, "civ_negative_20", "§4☠ Фанатик Разлома Грома (Негативный!) §7[ПКМ]");
         spawnEraCitizens(world, y, 23, "ambient_monk", new double[][]{
                 {-6,-22},{6,-22},{-22,-18},{22,-18},{-14,2},{14,2},{-8,-10},{8,-10}
         }, "§6Монах обители");
@@ -1063,7 +1092,7 @@ public class ArenaBuilder {
      * - Protruding green-painted glazed balconies on floors 2..5
      * - Entrance porch («подъезд») with dark canopy & warm lamp
      */
-    private static void buildKhrushchyovka(ServerWorld w, int cx, int y, int cz, boolean faceEast,
+    static void buildKhrushchyovka(ServerWorld w, int cx, int y, int cz, boolean faceEast,
                                            Block facadeWall, Block endWall) {
         int rx = 5, rz = 9; // 11 wide x 19 long x 16 tall (5 stories!)
         int height = 16;
@@ -1125,8 +1154,16 @@ public class ArenaBuilder {
             }
         }
 
-        // Recessed Entrance Porch («Подъезд») with dark canopy & warm entrance light!
-        fill(w, streetX, y, cz - 1, streetX, y + 2, cz, Blocks.DARK_OAK_PLANKS);
+        for (int floor = 1; floor < 5; floor++) {
+            fill(w, cx - rx + 1, y + floor * 3, cz - rz + 1, cx + rx - 1, y + floor * 3, cz + rz - 1, Blocks.OAK_PLANKS);
+            set(w, cx, y + floor * 3 + 2, cz, Blocks.LANTERN);
+        }
+        fill(w, cx - rx + 1, y - 1, cz - rz + 1, cx + rx - 1, y - 1, cz + rz - 1, Blocks.POLISHED_ANDESITE);
+        fill(w, cx - 1, y, cz - 1, cx + 1, y + 2, cz + 1, Blocks.STONE_BRICKS);
+        set(w, cx, y, cz - 4, Blocks.OAK_STAIRS); set(w, cx, y, cz + 4, Blocks.OAK_STAIRS);
+        set(w, cx - 2, y, cz - 6, Blocks.BARREL); set(w, cx + 2, y, cz - 6, Blocks.BOOKSHELF);
+        set(w, cx, y + 2, cz - 4, Blocks.LANTERN); set(w, cx, y + 2, cz + 4, Blocks.LANTERN);
+        fill(w, streetX, y, cz - 1, streetX, y + 1, cz, Blocks.AIR);
         fill(w, balcOutX, y + 2, cz - 1, balcOutX, y + 2, cz + 1, Blocks.STONE_BRICK_SLAB);
         set(w, balcOutX, y + 1, cz + 1, Blocks.LANTERN);
 
@@ -1142,7 +1179,7 @@ public class ArenaBuilder {
         }
     }
 
-    private static void buildModernCityBlock(ServerWorld w, int cx, int y, int cz, int width, int height, int depth, Block wall, Block trim) {
+    static void buildModernCityBlock(ServerWorld w, int cx, int y, int cz, int width, int height, int depth, Block wall, Block trim) {
         int rx = width / 2, rz = depth / 2;
         fill(w, cx - rx, y, cz - rz, cx + rx, y + height, cz + rz, wall);
         fill(w, cx - rx + 1, y, cz - rz + 1, cx + rx - 1, y + height - 1, cz + rz - 1, Blocks.AIR);
@@ -1164,7 +1201,7 @@ public class ArenaBuilder {
      * Monumental Neo-Imperial Metropolis Skyscraper / Ministry for Era VI (Dog Empire):
      * Tiered Art-Deco white marble & gilded granite facade, grand columns, arched windows & golden spire!
      */
-    private static void buildImperialSkyscraper(ServerWorld w, int cx, int y, int cz,
+    static void buildImperialSkyscraper(ServerWorld w, int cx, int y, int cz,
                                                 int width, int height, int depth,
                                                 Block marble, Block gold, Block accent) {
         int rx = width / 2, rz = depth / 2;
@@ -1173,6 +1210,10 @@ public class ArenaBuilder {
         // Base Tier 1 (Grand colonnade podium)
         fill(w, cx - rx, y, cz - rz, cx + rx, y + tier1H, cz + rz, marble);
         fill(w, cx - rx + 1, y, cz - rz + 1, cx + rx - 1, y + tier1H - 1, cz + rz - 1, Blocks.AIR);
+        for (int fl = 5; fl < tier1H - 1; fl += 5) fill(w, cx - rx + 1, y + fl, cz - rz + 1, cx + rx - 1, y + fl, cz + rz - 1, Blocks.QUARTZ_BLOCK);
+        fill(w, cx - rx + 1, y - 1, cz - rz + 1, cx + rx - 1, y - 1, cz + rz - 1, Blocks.POLISHED_DIORITE);
+        fill(w, cx - 2, y, cz - 2, cx + 2, y, cz + 2, Blocks.RED_CARPET); set(w, cx, y + 4, cz, Blocks.SEA_LANTERN);
+        fill(w, cx - 1, y, cz + rz, cx + 1, y + 2, cz + rz, Blocks.AIR);
         // Gold cornice band + tall grand windows
         for (int x = cx - rx; x <= cx + rx; x++) {
             set(w, x, y + tier1H, cz - rz, gold); set(w, x, y + tier1H, cz + rz, gold);
@@ -1209,7 +1250,7 @@ public class ArenaBuilder {
     /**
      * Arasaka-Inspired Dark Brutalist Cyber Skyscraper for Shanghai 2099 street blocks!
      */
-    private static void buildCyberBrutalistTower(ServerWorld w, int cx, int y, int cz,
+    static void buildCyberBrutalistTower(ServerWorld w, int cx, int y, int cz,
                                                  int width, int height, int depth, Block neonGlass) {
         int rx = width / 2, rz = depth / 2;
         fill(w, cx - rx, y, cz - rz, cx + rx, y + height, cz + rz, Blocks.DEEPSLATE_TILES);
@@ -1238,7 +1279,7 @@ public class ArenaBuilder {
     /**
      * Giant Glowing Cyan Holographic Koi Fish (straight from the Arasaka Tower reference image!)
      */
-    private static void buildHolographicKoi(ServerWorld w, int cx, int y, int cz) {
+    static void buildHolographicKoi(ServerWorld w, int cx, int y, int cz) {
         // Sculpted glowing fish body
         fill(w, cx - 3, y,     cz,     cx + 2, y + 2, cz,     Blocks.LIGHT_BLUE_STAINED_GLASS);
         fill(w, cx - 2, y + 1, cz - 1, cx + 1, y + 1, cz + 1, Blocks.CYAN_STAINED_GLASS);
@@ -1257,7 +1298,7 @@ public class ArenaBuilder {
     /**
      * Sleek, Low-Profile Modern Street Car (2 blocks tall max, sloped stair hood/windshield, black wool wheels!)
      */
-    private static void buildSleekStreetCar(ServerWorld w, int cx, int y, int cz,
+    static void buildSleekStreetCar(ServerWorld w, int cx, int y, int cz,
                                             Block body, Block stairs, Block slab, boolean facingNorth) {
         // 4 dark wheels
         set(w, cx - 1, y, cz - 1, Blocks.BLACK_WOOL); set(w, cx + 1, y, cz - 1, Blocks.BLACK_WOOL);
@@ -1285,7 +1326,7 @@ public class ArenaBuilder {
      * Sleek Low-Profile Aerodynamic Flying Car / Spinner for Eras VI & VII!
      */
 
-    private static void buildCityBus(ServerWorld w, int cx, int y, int cz) {
+    static void buildCityBus(ServerWorld w, int cx, int y, int cz) {
         // Sleek Kyzyl City Bus (3 wide x 7 long x 3 tall) parked at the bus stop!
         for (int dz : new int[]{-2, 2}) {
             set(w, cx - 1, y, cz + dz, Blocks.BLACK_WOOL);
@@ -1303,7 +1344,7 @@ public class ArenaBuilder {
         set(w, cx - 1, y, cz + 3, Blocks.REDSTONE_BLOCK); set(w, cx + 1, y, cz + 3, Blocks.REDSTONE_BLOCK);
     }
 
-    private static void buildSleekHoverCar(ServerWorld w, int cx, int y, int cz,
+    static void buildSleekHoverCar(ServerWorld w, int cx, int y, int cz,
                                            Block hull, Block stairs, Block trim, Block thruster, boolean facingNorth) {
         Direction frontDir = facingNorth ? Direction.SOUTH : Direction.NORTH;
         int frontZ = facingNorth ? cz - 2 : cz + 2;
@@ -1321,7 +1362,7 @@ public class ArenaBuilder {
     // =========================================================================
     // 9 DISTINCT ERA-SPECIFIC ANIMAL PEN ARCHITECTURES!
     // =========================================================================
-    private static void buildBarnPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildBarnPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         fill(w, cx - 4, y - 1, cz - 4, cx + 4, y - 1, cz + 4, Blocks.GRASS_BLOCK);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 4, Blocks.SPRUCE_FENCE); set(w, x, y, cz + 4, Blocks.SPRUCE_FENCE); }
         for (int z = cz - 4; z <= cz + 4; z++) { set(w, cx - 4, y, z, Blocks.SPRUCE_FENCE); set(w, cx + 4, y, z, Blocks.SPRUCE_FENCE); }
@@ -1334,7 +1375,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildCircularCorralPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildCircularCorralPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // Circular nomadic Scythian corral («Кашаа») with bone-topped steppe totem posts!
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             int d2 = dx*dx + dz*dz;
@@ -1350,7 +1391,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildStonePaddockPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildStonePaddockPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // Mongol/Horde mossy cobblestone paddock + tall Tuvan horse hitching rail («Коновязь»)!
         fill(w, cx - 4, y - 1, cz - 4, cx + 4, y - 1, cz + 4, Blocks.GRASS_BLOCK);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 4, Blocks.MOSSY_COBBLESTONE_WALL); set(w, x, y, cz + 4, Blocks.MOSSY_COBBLESTONE_WALL); }
@@ -1363,7 +1404,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildLogStablePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildLogStablePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // 1914 Roofed Siberian Log Stable («Конюшня») with stall rafters & lanterns!
         fill(w, cx - 4, y - 1, cz - 3, cx + 4, y - 1, cz + 3, Blocks.COARSE_DIRT);
         for (int h = 0; h < 3; h++) {
@@ -1380,7 +1421,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildCamoCavalryPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildCamoCavalryPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // 1941 Wartime Sandbag Cavalry Paddock with Green Camouflage Net Roof!
         fill(w, cx - 4, y - 1, cz - 3, cx + 4, y - 1, cz + 3, Blocks.COARSE_DIRT);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 3, Blocks.SANDSTONE); set(w, x, y, cz + 3, Blocks.SANDSTONE); }
@@ -1396,7 +1437,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildUrbanDogParkPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildUrbanDogParkPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // Modern Kyzyl Urban Iron-Fenced Dog-Walking Park with grass, bench & agility ramp!
         fill(w, cx - 4, y - 1, cz - 4, cx + 4, y - 1, cz + 4, Blocks.GRASS_BLOCK);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 4, Blocks.IRON_BARS); set(w, x, y, cz + 4, Blocks.IRON_BARS); }
@@ -1409,7 +1450,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildRoyalMenageriePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildRoyalMenageriePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // Neo-Imperial Quartz & Gold Royal Menagerie with pillars & water basin!
         fill(w, cx - 4, y - 1, cz - 4, cx + 4, y - 1, cz + 4, Blocks.GRASS_BLOCK);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 4, Blocks.QUARTZ_SLAB); set(w, x, y, cz + 4, Blocks.QUARTZ_SLAB); }
@@ -1423,7 +1464,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildCyberBioDomePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildCyberBioDomePen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         // Shanghai 2099 Futuristic Cyan-Glass Bio-Dome Pet Sanctuary!
         fill(w, cx - 3, y - 1, cz - 3, cx + 3, y - 1, cz + 3, Blocks.GRASS_BLOCK);
         for (int x = cx - 3; x <= cx + 3; x++) {
@@ -1441,7 +1482,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void buildHighlandYakPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
+    static void buildHighlandYakPen(ServerWorld w, int cx, int y, int cz, EntityType<?>... animals) {
         fill(w, cx - 4, y - 1, cz - 3, cx + 4, y - 1, cz + 3, Blocks.COARSE_DIRT);
         for (int x = cx - 4; x <= cx + 4; x++) { set(w, x, y, cz - 3, Blocks.BLACKSTONE_WALL); set(w, x, y, cz + 3, Blocks.BLACKSTONE_WALL); }
         for (int z = cz - 3; z <= cz + 3; z++) { set(w, cx - 4, y, z, Blocks.BLACKSTONE_WALL); set(w, cx + 4, y, z, Blocks.BLACKSTONE_WALL); }
@@ -1451,7 +1492,7 @@ public class ArenaBuilder {
         spawnPenAnimals(w, cx, y, cz, animals);
     }
 
-    private static void spawnPenAnimals(ServerWorld world, int cx, int y, int cz, EntityType<?>... animals) {
+    static void spawnPenAnimals(ServerWorld world, int cx, int y, int cz, EntityType<?>... animals) {
         for (int i = 0; i < animals.length; i++) {
             var ent = animals[i].create(world);
             if (ent instanceof MobEntity mob) {
@@ -1465,19 +1506,19 @@ public class ArenaBuilder {
     // =========================================================================
     // STANDARD ARCHITECTURE, TREES, RICH FOLIAGE & ERA-STYLED CITIZENS!
     // =========================================================================
-    private static void buildStreetLamp(ServerWorld w, int x, int y, int z, boolean armEast) {
+    static void buildStreetLamp(ServerWorld w, int x, int y, int z, boolean armEast) {
         for (int h = 0; h <= 5; h++) set(w, x, y + h, z, Blocks.COBBLESTONE_WALL);
         int armX = armEast ? x + 1 : x - 1;
         set(w, armX, y + 5, z, Blocks.IRON_BARS);
         set(w, armX, y + 4, z, Blocks.SEA_LANTERN);
     }
 
-    private static void buildCafeCabin(ServerWorld w, int cx, int y, int cz, String label) {
+    static void buildCafeCabin(ServerWorld w, int cx, int y, int cz, String label) {
         buildTimberCabin(w, cx, y, cz, 9, 7, Blocks.OAK_PLANKS, Blocks.RED_TERRACOTTA, true);
         spawnLabel(w, cx + 0.5, y + 5.6, cz + 0.5, label);
     }
 
-    private static void buildModernCafe(ServerWorld w, int cx, int y, int cz, String label, Block wall, Block trim) {
+    static void buildModernCafe(ServerWorld w, int cx, int y, int cz, String label, Block wall, Block trim) {
         int rx = 4, rz = 4;
         fill(w, cx - rx, y - 1, cz - rz, cx + rx, y - 1, cz + rz, Blocks.POLISHED_ANDESITE);
         fill(w, cx - rx, y, cz - rz, cx + rx, y + 4, cz + rz, wall);
@@ -1493,7 +1534,7 @@ public class ArenaBuilder {
         spawnLabel(w, cx + 0.5, y + 5.8, cz + 0.5, label);
     }
 
-    private static void buildYurt(ServerWorld world, int cx, int y, int cz, Block wall, Block accent, boolean furnishCafe) {
+    static void buildYurt(ServerWorld world, int cx, int y, int cz, Block wall, Block accent, boolean furnishCafe) {
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
             int d2 = dx * dx + dz * dz;
             if (d2 >= 7 && d2 <= 12) for (int h = 0; h < 3; h++) set(world, cx + dx, y + h, cz + dz, wall);
@@ -1507,10 +1548,16 @@ public class ArenaBuilder {
             set(world, cx, y, cz - 1, Blocks.CAMPFIRE); set(world, cx - 2, y, cz, Blocks.CAULDRON);
             set(world, cx + 2, y, cz, Blocks.BARREL);
             set(world, cx - 1, y, cz + 1, Blocks.RED_CARPET); set(world, cx + 1, y, cz + 1, Blocks.YELLOW_CARPET);
-        } else set(world, cx, y, cz, Blocks.RED_CARPET);
+        } else {
+            set(world, cx, y, cz, Blocks.RED_CARPET);
+            set(world, cx - 1, y, cz, Blocks.YELLOW_CARPET); set(world, cx + 1, y, cz, Blocks.YELLOW_CARPET);
+            set(world, cx - 2, y, cz - 1, Blocks.BARREL); set(world, cx + 2, y, cz - 1, Blocks.CRAFTING_TABLE);
+            set(world, cx, y, cz - 2, Blocks.FURNACE);
+            placeBed(world, cx - 1, y, cz + 1, Blocks.RED_BED, Direction.NORTH);
+        }
     }
 
-    private static void buildBigKhanYurt(ServerWorld world, int cx, int y, int cz) {
+    static void buildBigKhanYurt(ServerWorld world, int cx, int y, int cz) {
         for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
             int d2 = dx * dx + dz * dz;
             if (d2 >= 20 && d2 <= 28) for (int h = 0; h < 4; h++) set(world, cx + dx, y + h, cz + dz, h == 3 ? Blocks.BLUE_WOOL : Blocks.WHITE_WOOL);
@@ -1525,7 +1572,7 @@ public class ArenaBuilder {
         set(world, cx - 3, y, cz - 2, Blocks.GOLD_BLOCK); set(world, cx + 3, y, cz - 2, Blocks.GOLD_BLOCK);
     }
 
-    private static void buildTimberCabin(ServerWorld w, int cx, int y, int cz, int width, int depth,
+    static void buildTimberCabin(ServerWorld w, int cx, int y, int cz, int width, int depth,
                                          Block wall, Block roof, boolean furnishCafe) {
         int rx = width / 2, rz = depth / 2;
         fill(w, cx - rx, y - 1, cz - rz, cx + rx, y - 1, cz + rz, Blocks.OAK_PLANKS);
@@ -1545,10 +1592,16 @@ public class ArenaBuilder {
             set(w, cx - 2, y, cz - rz + 2, Blocks.SMOKER); set(w, cx + 2, y, cz - rz + 2, Blocks.CAULDRON);
             set(w, cx - 2, y, cz + 1, Blocks.OAK_FENCE); set(w, cx - 2, y + 1, cz + 1, Blocks.OAK_PRESSURE_PLATE);
             set(w, cx + 2, y, cz + 1, Blocks.OAK_FENCE); set(w, cx + 2, y + 1, cz + 1, Blocks.OAK_PRESSURE_PLATE);
+        } else {
+            set(w, cx - rx + 1, y, cz - rz + 1, Blocks.FURNACE); set(w, cx - rx + 2, y, cz - rz + 1, Blocks.CRAFTING_TABLE);
+            set(w, cx + rx - 1, y, cz - rz + 1, Blocks.BARREL);
+            set(w, cx, y, cz, Blocks.OAK_FENCE); set(w, cx, y + 1, cz, Blocks.OAK_PRESSURE_PLATE);
+            set(w, cx - 1, y, cz, Blocks.SPRUCE_STAIRS); set(w, cx + 1, y, cz, Blocks.RED_CARPET);
+            if (rx >= 3 && rz >= 3) placeBed(w, cx + rx - 1, y, cz + 1, Blocks.BLUE_BED, Direction.NORTH);
         }
     }
 
-    private static void buildWatchtower(ServerWorld w, int cx, int y, int cz) {
+    static void buildWatchtower(ServerWorld w, int cx, int y, int cz) {
         for (int h = 0; h < 6; h++) {
             set(w, cx - 1, y + h, cz - 1, Blocks.SPRUCE_LOG); set(w, cx + 1, y + h, cz - 1, Blocks.SPRUCE_LOG);
             set(w, cx - 1, y + h, cz + 1, Blocks.SPRUCE_LOG); set(w, cx + 1, y + h, cz + 1, Blocks.SPRUCE_LOG);
@@ -1557,7 +1610,7 @@ public class ArenaBuilder {
         set(w, cx, y + 6, cz, Blocks.CAMPFIRE);
     }
 
-    private static void buildVillageWell(ServerWorld w, int cx, int y, int cz) {
+    static void buildVillageWell(ServerWorld w, int cx, int y, int cz) {
         fill(w, cx - 1, y, cz - 1, cx + 1, y, cz + 1, Blocks.COBBLESTONE);
         set(w, cx, y, cz, Blocks.WATER); set(w, cx, y - 1, cz, Blocks.WATER);
         set(w, cx - 1, y + 1, cz - 1, Blocks.OAK_FENCE); set(w, cx + 1, y + 1, cz + 1, Blocks.OAK_FENCE);
@@ -1565,7 +1618,7 @@ public class ArenaBuilder {
         set(w, cx, y + 1, cz, Blocks.LANTERN);
     }
 
-    private static void buildTuvanMountains(ServerWorld world, int y, int innerR, int outerR,
+    static void buildTuvanMountains(ServerWorld world, int y, int innerR, int outerR,
                                             Block stone, Block slope, Block peak, Random rng) {
         for (int dx = -outerR; dx <= outerR; dx += 2) for (int dz = -outerR; dz <= outerR; dz += 2) {
             double dist = Math.hypot(dx, dz - 8.0);
@@ -1582,7 +1635,7 @@ public class ArenaBuilder {
         }
     }
 
-    private static void buildYeniseiRiver(ServerWorld world, int y, int baseX, int zMin, int zMax,
+    static void buildYeniseiRiver(ServerWorld world, int y, int baseX, int zMin, int zMax,
                                           Block bank, Block bridgeMat, int bridgeZ) {
         for (int z = zMin; z <= zMax; z++) {
             int cx = baseX + (int) Math.round(Math.sin(z * 0.11) * 3.5);
@@ -1609,7 +1662,7 @@ public class ArenaBuilder {
         }
     }
 
-    private static void scatterTrees(ServerWorld world, int y, int minR, int maxR, int count,
+    static void scatterTrees(ServerWorld world, int y, int minR, int maxR, int count,
                                      boolean spruce, boolean birch, boolean oak, Random rng) {
         for (int i = 0; i < count; i++) {
             double ang = rng.nextDouble() * Math.PI * 2.0;
@@ -1626,20 +1679,20 @@ public class ArenaBuilder {
         }
     }
 
-    private static void buildSpruceTree(ServerWorld w, int x, int y, int z, int h) {
+    static void buildSpruceTree(ServerWorld w, int x, int y, int z, int h) {
         for (int i = 0; i < h; i++) set(w, x, y + i, z, Blocks.SPRUCE_LOG);
         fill(w, x - 2, y + h - 3, z - 2, x + 2, y + h - 2, z + 2, Blocks.SPRUCE_LEAVES);
         fill(w, x - 1, y + h - 1, z - 1, x + 1, y + h, z + 1, Blocks.SPRUCE_LEAVES);
         set(w, x, y + h + 1, z, Blocks.SPRUCE_LEAVES);
     }
 
-    private static void buildBirchTree(ServerWorld w, int x, int y, int z, int h) {
+    static void buildBirchTree(ServerWorld w, int x, int y, int z, int h) {
         for (int i = 0; i < h; i++) set(w, x, y + i, z, Blocks.BIRCH_LOG);
         fill(w, x - 2, y + h - 2, z - 2, x + 2, y + h - 1, z + 2, Blocks.BIRCH_LEAVES);
         fill(w, x - 1, y + h, z - 1, x + 1, y + h, z + 1, Blocks.BIRCH_LEAVES);
     }
 
-    private static void buildOakTree(ServerWorld w, int x, int y, int z, int h) {
+    static void buildOakTree(ServerWorld w, int x, int y, int z, int h) {
         for (int i = 0; i < h; i++) set(w, x, y + i, z, Blocks.OAK_LOG);
         fill(w, x - 2, y + h - 2, z - 2, x + 2, y + h - 1, z + 2, Blocks.OAK_LEAVES);
         fill(w, x - 1, y + h, z - 1, x + 1, y + h, z + 1, Blocks.OAK_LEAVES);
@@ -1648,7 +1701,7 @@ public class ArenaBuilder {
     /**
      * Rich, Era-Specific Undergrowth (Tall grass, ferns, flowers, berry bushes, mushrooms, dead bushes)!
      */
-    private static void scatterLushNature(ServerWorld w, int cx, int y, int cz, int radius, int skipCenter,
+    static void scatterLushNature(ServerWorld w, int cx, int y, int cz, int radius, int skipCenter,
                                           int biomeStyle, Random rng) {
         for (int i = 0; i < 240; i++) {
             int x = cx + rng.nextInt(radius * 2) - radius;
@@ -1675,7 +1728,7 @@ public class ArenaBuilder {
         }
     }
 
-    private static void spawnSaddledHorse(ServerWorld world, double x, double y, double z, String name) {
+    static void spawnSaddledHorse(ServerWorld world, double x, double y, double z, String name) {
         HorseEntity horse = EntityType.HORSE.create(world);
         if (horse != null) {
             horse.setTame(true);
@@ -1683,7 +1736,8 @@ public class ArenaBuilder {
             horse.setPersistent();
             horse.setCustomName(Text.literal(name));
             horse.setCustomNameVisible(true);
-            horse.refreshPositionAndAngles(x, y + 0.1, z, 0f, 0f);
+            BlockPos safeH = findOpenGroundPos(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), 5);
+            horse.refreshPositionAndAngles(safeH.getX() + 0.5, safeH.getY() + 0.05, safeH.getZ() + 0.5, 0f, 0f);
             world.spawnEntity(horse);
         }
     }
@@ -1691,7 +1745,7 @@ public class ArenaBuilder {
     /**
      * Replaces vanilla Minecraft Villagers with authentic Era-Skinned Wandering Citizens!
      */
-    private static void spawnEraCitizens(ServerWorld world, int y, int skinType, String ambientId,
+    static void spawnEraCitizens(ServerWorld world, int y, int skinType, String ambientId,
                                          double[][] spots, String name) {
         for (double[] sp : spots) {
             StoryNpcEntity citizen = ModEntities.STORY_NPC.create(world);
@@ -1699,25 +1753,51 @@ public class ArenaBuilder {
                 citizen.configureNpc(skinType, ambientId, true);
                 citizen.setCustomName(Text.literal(name));
                 citizen.setCustomNameVisible(false);
-                citizen.refreshPositionAndAngles(sp[0], y, sp[1], 180f, 0f);
+                BlockPos safeC = findOpenGroundPos(world, (int) Math.floor(sp[0]), y, (int) Math.floor(sp[1]), 5);
+                citizen.refreshPositionAndAngles(safeC.getX() + 0.5, safeC.getY(), safeC.getZ() + 0.5, 180f, 0f);
                 world.spawnEntity(citizen);
             }
         }
     }
 
-    private static void spawnStoryNpc(ServerWorld world, double x, double y, double z,
+    public static BlockPos findOpenGroundPos(ServerWorld world, int targetX, int baseY, int targetZ, int maxRadius) {
+        for (int r = 0; r <= maxRadius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+                    int x = targetX + dx, z = targetZ + dz;
+                    for (int dy = 0; dy <= 3; dy++) {
+                        int y = baseY + dy;
+                        BlockPos pos = new BlockPos(x, y, z);
+                        BlockState below = world.getBlockState(pos.down());
+                        BlockState feet = world.getBlockState(pos);
+                        BlockState head = world.getBlockState(pos.up());
+                        if (below.isSolidBlock(world, pos.down())
+                                && feet.getCollisionShape(world, pos).isEmpty() && feet.getFluidState().isEmpty()
+                                && head.getCollisionShape(world, pos.up()).isEmpty() && head.getFluidState().isEmpty()) {
+                            return pos;
+                        }
+                    }
+                }
+            }
+        }
+        return new BlockPos(targetX, baseY + 1, targetZ);
+    }
+
+    static void spawnStoryNpc(ServerWorld world, double x, double y, double z,
                                       int skinType, String dialogueId, String displayName) {
         StoryNpcEntity npc = ModEntities.STORY_NPC.create(world);
         if (npc != null) {
+            BlockPos safe = findOpenGroundPos(world, (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), 5);
             npc.configureNpc(skinType, dialogueId, false);
             npc.setCustomName(Text.literal(displayName));
             npc.setCustomNameVisible(true);
-            npc.refreshPositionAndAngles(x, y, z, 180f, 0f);
+            npc.refreshPositionAndAngles(safe.getX() + 0.5, safe.getY(), safe.getZ() + 0.5, 180f, 0f);
             world.spawnEntity(npc);
         }
     }
 
-    private static void placeBed(ServerWorld w, int x, int y, int z, Block bedBlock, Direction facing) {
+    static void placeBed(ServerWorld w, int x, int y, int z, Block bedBlock, Direction facing) {
         BlockState foot = bedBlock.getDefaultState().with(BedBlock.FACING, facing).with(BedBlock.PART, BedPart.FOOT);
         BlockState head = bedBlock.getDefaultState().with(BedBlock.FACING, facing).with(BedBlock.PART, BedPart.HEAD);
         BlockPos footPos = new BlockPos(x, y, z);
@@ -1725,14 +1805,14 @@ public class ArenaBuilder {
         w.setBlockState(footPos.offset(facing), head, 2);
     }
 
-    private static void placeSupplyChest(ServerWorld world, BlockPos pos, ItemStack... stacks) {
+    static void placeSupplyChest(ServerWorld world, BlockPos pos, ItemStack... stacks) {
         set(world, pos.getX(), pos.getY(), pos.getZ(), Blocks.CHEST);
         if (world.getBlockEntity(pos) instanceof ChestBlockEntity c) {
             for (int i = 0; i < stacks.length; i++) c.setStack(i, stacks[i]);
         }
     }
 
-    private static void placeSingleRelicChest(ServerWorld world, BlockPos pos, Item relic, Item bonusItem) {
+    static void placeSingleRelicChest(ServerWorld world, BlockPos pos, Item relic, Item bonusItem) {
         set(world, pos.getX(), pos.getY(), pos.getZ(), Blocks.CHEST);
         if (world.getBlockEntity(pos) instanceof ChestBlockEntity c) {
             c.setStack(0, new ItemStack(relic, 1));
@@ -1741,7 +1821,7 @@ public class ArenaBuilder {
         spawnLabel(world, pos.getX() + 0.5, pos.getY() + 1.35, pos.getZ() + 0.5, "§b✦ ТАЙНИК РЕЛИКВИИ ЭПОХИ ✦");
     }
 
-    private static void spawnLabel(ServerWorld world, double x, double y, double z, String text) {
+    static void spawnLabel(ServerWorld world, double x, double y, double z, String text) {
         ArmorStandEntity stand = EntityType.ARMOR_STAND.create(world);
         if (stand != null) {
             stand.refreshPositionAndAngles(x, y, z, 0, 0);
@@ -1754,7 +1834,7 @@ public class ArenaBuilder {
         }
     }
 
-    private static void fill(ServerWorld w, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
+    static void fill(ServerWorld w, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
         BlockState state = block.getDefaultState();
         for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
             for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
@@ -1762,7 +1842,7 @@ public class ArenaBuilder {
                     w.setBlockState(new BlockPos(x, y, z), state, 2);
     }
 
-    private static void set(ServerWorld w, int x, int y, int z, Block block) {
+    static void set(ServerWorld w, int x, int y, int z, Block block) {
         w.setBlockState(new BlockPos(x, y, z), block.getDefaultState(), 2);
     }
 }

@@ -1,4 +1,4 @@
-name: Build Fabric Mod
+name: Build Tuva Time Chronicles v8.0 (Fabric 1.20.1 + GeckoLib 4 + Real Tuva Music)
 
 on:
   push:
@@ -12,6 +12,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install FFmpeg & Bake Real Tuva Tracks to OGG Vorbis
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if [ -f "raw_audio/diskoshejk.m4a" ]; then
+            ffmpeg -y -i "raw_audio/diskoshejk.m4a" -ac 1 -ar 44100 -c:a libvorbis -q:a 4 "src/main/resources/assets/tuvachronicles/sounds/track_diska_shake.ogg"
+          fi
+          if [ -f "raw_audio/chureem_typ_aar.mp3" ]; then
+            ffmpeg -y -i "raw_audio/chureem_typ_aar.mp3" -ac 1 -ar 44100 -c:a libvorbis -q:a 4 "src/main/resources/assets/tuvachronicles/sounds/track_chureem_typ_aar.ogg"
+          fi
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -30,5 +40,5 @@ jobs:
       - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: tuva-time-chronicles-jar
+          name: tuva-time-chronicles-v8-jar
           path: build/libs/*.jar

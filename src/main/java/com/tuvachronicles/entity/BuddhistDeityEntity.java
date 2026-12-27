@@ -179,13 +179,13 @@ public class BuddhistDeityEntity extends PathAwareEntity implements GeoEntity {
         // 4. ATTACK THE MEGA-DESTROYER DOG WITH HEAVENLY BEAMS & LIGHTNING!
         if (target != null && target.isAlive() && --attackCooldown <= 0) {
             this.dataTracker.set(CAST_TICKS, 18);
-            attackCooldown = 50 + this.random.nextInt(30);
+            attackCooldown = 95 + this.random.nextInt(45);
             fireHeavenlyBeam(sw, target);
         }
 
         // 5. BLESS THE 3-PLAYER SQUAD!
         if (--auraCooldown <= 0) {
-            auraCooldown = 140;
+            auraCooldown = 190;
             MinecraftServer server = this.getServer();
             if (server != null) {
                 for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
@@ -223,7 +223,7 @@ public class BuddhistDeityEntity extends PathAwareEntity implements GeoEntity {
                     2, 0.15, 0.15, 0.15, 0.02);
         }
 
-        float dmg = (getVariant() == VAR_MAHAKALA) ? 20.0f : 14.0f;
+        float dmg = (target instanceof BipedalDogEntity bd && bd.getVariant() == BipedalDogEntity.VAR_TITAN_DOG) ? ((getVariant() == VAR_MAHAKALA) ? 6.0f : 4.0f) : ((getVariant() == VAR_MAHAKALA) ? 14.0f : 10.0f);
         target.damage(sw.getDamageSources().magic(), dmg);
         target.timeUntilRegen = 0;
         sw.spawnParticles(ParticleTypes.EXPLOSION, end.x, end.y, end.z, 2, 0.6, 0.6, 0.6, 0.05);

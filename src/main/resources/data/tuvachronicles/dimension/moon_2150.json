@@ -1,0 +1,30 @@
+{
+  "type": "tuvachronicles:moon_2150_type",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "tuvachronicles:moon_2150_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 58
+        },
+        {
+          "block": "minecraft:andesite",
+          "height": 4
+        },
+        {
+          "block": "minecraft:end_stone",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}
